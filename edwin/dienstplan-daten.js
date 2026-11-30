@@ -49,7 +49,7 @@ window.NESSIE_DIENSTPLAN = {
       essen: 'tobias',
       kollegen: 'tobias',
       // Monats-Soll aus dem Dienstplan ("fiktiv 5-Tage-Woche")
-      soll: { '2026-11': 155.5, '2026-12': 170.5 },
+      soll: { '2026-11': 155.5, '2026-12': 170.5, '2027-01': 155 },
 
       plan: {
         // ---- November 2026 (Monats-Soll 155,50, Übertrag 0) ----
@@ -114,7 +114,37 @@ window.NESSIE_DIENSTPLAN = {
         '2026-12-28': { von: '07:30', bis: '15:30', pause: 0.5, tags: [] },          // 7,5
         '2026-12-29': { von: '07:30', bis: '15:00', pause: 0.5, tags: [] },          // 7,0
         '2026-12-30': { von: '07:30', bis: '16:00', pause: 0.5, tags: [] },          // 8,0
-        '2026-12-31': { von: '07:30', bis: '15:00', pause: 0.5, tags: [] }           // 7,0
+        '2026-12-31': { von: '07:30', bis: '15:00', pause: 0.5, tags: [] },          // 7,0
+
+        // ---- Jänner 2027 (Monats-Soll 155,00, Übertrag laut Aushang 0) ----
+        // Wochen 7 / 37 / 37 / 37 / 37
+        // Fr 01.01. Neujahr, im Plan mit 7,0 angerechnet
+        '2027-01-01': { art: 'feiertag', h: 7 },
+
+        '2027-01-04': { von: '07:30', bis: '15:30', pause: 0.5, tags: [] },          // 7,5
+        '2027-01-05': { von: '07:30', bis: '15:30', pause: 0.5, tags: [] },          // 7,5
+        // Mi 06.01. Heilige Drei Könige, im Plan mit 7,5 angerechnet
+        '2027-01-06': { art: 'feiertag', h: 7.5 },
+        '2027-01-07': { von: '07:30', bis: '15:30', pause: 0.5, tags: [] },          // 7,5
+        '2027-01-08': { von: '07:30', bis: '15:00', pause: 0.5, tags: [] },          // 7,0
+
+        '2027-01-11': { von: '07:30', bis: '15:30', pause: 0.5, tags: [] },          // 7,5
+        '2027-01-12': { von: '07:30', bis: '15:00', pause: 0.5, tags: [] },          // 7,0
+        '2027-01-13': { von: '08:30', bis: '18:00', pause: 0.5, tags: ['Klub'] },    // 9,0
+        '2027-01-14': { von: '07:30', bis: '15:30', pause: 0.5, tags: [] },          // 7,5
+        '2027-01-15': { von: '07:30', bis: '14:00', pause: 0.5, tags: [] },          // 6,0
+
+        '2027-01-18': { von: '07:30', bis: '15:30', pause: 0.5, tags: [] },          // 7,5
+        '2027-01-19': { von: '07:30', bis: '15:00', pause: 0.5, tags: [] },          // 7,0
+        '2027-01-20': { von: '07:30', bis: '15:30', pause: 0.5, tags: [] },          // 7,5
+        '2027-01-21': { von: '07:30', bis: '15:30', pause: 0.5, tags: [] },          // 7,5
+        '2027-01-22': { von: '07:30', bis: '15:30', pause: 0.5, tags: [] },          // 7,5
+
+        '2027-01-25': { von: '07:30', bis: '15:30', pause: 0.5, tags: [] },          // 7,5
+        '2027-01-26': { von: '07:30', bis: '15:00', pause: 0.5, tags: [] },          // 7,0
+        '2027-01-27': { von: '07:30', bis: '15:30', pause: 0.5, tags: [] },          // 7,5
+        '2027-01-28': { von: '07:30', bis: '15:30', pause: 0.5, tags: [] },          // 7,5
+        '2027-01-29': { von: '07:30', bis: '15:30', pause: 0.5, tags: [] }           // 7,5
       },
 
       aenderungen: {
