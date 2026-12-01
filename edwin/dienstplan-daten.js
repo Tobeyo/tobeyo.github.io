@@ -50,6 +50,13 @@ window.NESSIE_DIENSTPLAN = {
       kollegen: 'tobias',
       // Monats-Soll aus dem Dienstplan ("fiktiv 5-Tage-Woche")
       soll: { '2026-11': 155.5, '2026-12': 170.5, '2027-01': 155 },
+      // Tage, an denen Daniela Urlaub hat (handschriftliche Liste) –
+      // im Kalender ein hohler Ring in der Urlaubs-Farbe
+      danielaUrlaub: [
+        // Dezember 2026 (31.12. noch offen – „Petra fragen“)
+        '2026-12-03', '2026-12-10', '2026-12-22',
+        '2026-12-28', '2026-12-29', '2026-12-30'
+      ],
 
       plan: {
         // ---- November 2026 (Monats-Soll 155,50, Übertrag 0) ----

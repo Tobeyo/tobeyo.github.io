@@ -490,6 +490,8 @@
     .dot.tx { background: var(--t-tx); }
     .dot.custom { background: var(--t-custom); }
     .dot.dani { background: var(--t-dani); }
+    /* Daniela hat Urlaub – hohler Ring in der Urlaubs-Farbe, damit er sich von den vollen Punkten abhebt */
+    .dot.daniela { background: transparent; box-shadow: inset 0 0 0 1.5px var(--a-urlaub); }
     .day .free-lbl + .dots { margin-top: -4px; margin-bottom: 4px; }
 
     /* Kollegen im Dienst – ganz unten im Tag, abgesetzt vom eigenen Dienst */
@@ -581,6 +583,7 @@
     .chip.tx { color: var(--t-tx); }
     .chip.custom { color: var(--t-custom); }
     .chip.dani { color: var(--t-dani); }
+    .chip.daniela { color: var(--a-urlaub); }
     .chip.neutral { color: var(--free); }
 
     .empty-hint {
@@ -1893,6 +1896,9 @@
     if (daniKlubImMonat(monthKeyOf(curY, curM))) {
       html += '<span><i class="dot dani"></i> Dani hat Klub</span>';
     }
+    if (danielaUrlaubImMonat(monthKeyOf(curY, curM))) {
+      html += '<span><i class="dot daniela"></i> Daniela Urlaub</span>';
+    }
     if (teamHasMonth(monthKeyOf(curY, curM))) {
       html += '<span><b class="lg-team">' + escapeHtml(team().leute[0].kurz || '') + '</b> Kollegen im Dienst</span>';
     }
@@ -1967,13 +1973,24 @@
     return !!l && l.some(function (k) { return k.indexOf(mk) === 0; });
   }
 
-  // entry darf fehlen (dienstfreier Tag) – Danis Klub-Punkt kommt trotzdem
+  // Hat Daniela an diesem Tag Urlaub? (steht bei Tobias und Edwin)
+  function hatDanielaUrlaub(key) {
+    var l = person().danielaUrlaub;
+    return !!l && l.indexOf(key) > -1;
+  }
+  function danielaUrlaubImMonat(mk) {
+    var l = person().danielaUrlaub;
+    return !!l && l.some(function (k) { return k.indexOf(mk) === 0; });
+  }
+
+  // entry darf fehlen (dienstfreier Tag) – Danis Klub- und Danielas Urlaubs-Punkt kommen trotzdem
   function dotsFor(entry, key) {
     var dots = entry ? entry.tags.map(function (t) {
       return '<span class="dot ' + tagClass(t) + '" title="' + escapeHtml(t) + '"></span>';
     }).join('') : '';
     if (entry && entry.custom) dots += '<span class="dot custom" title="von Hand geändert"></span>';
     if (hatDaniKlub(key)) dots += '<span class="dot dani" title="Dani hat Klub"></span>';
+    if (hatDanielaUrlaub(key)) dots += '<span class="dot daniela" title="Daniela hat Urlaub"></span>';
     return dots ? '<div class="dots">' + dots + '</div>' : '';
   }
 
@@ -2035,6 +2052,7 @@
           : 'frei') +
         (isNeutral(x.key) ? ' – zählt nicht aufs Überstunden-Konto' : '') +
         (hatDaniKlub(x.key) ? ' – Dani hat Klub' : '') +
+        (hatDanielaUrlaub(x.key) ? ' – Daniela hat Urlaub' : '') +
         (da.length ? ' – im Dienst: ' + da.map(function (k) { return k.kurz; }).join(', ') : ''));
       cell.addEventListener('click', function () { openModal(x.key); });
       frag.appendChild(cell);
@@ -2079,6 +2097,7 @@
         }).join('');
         if (x.entry.custom) chips += '<span class="chip custom">geändert</span>';
         if (hatDaniKlub(x.key)) chips += '<span class="chip dani">Dani Klub</span>';
+        if (hatDanielaUrlaub(x.key)) chips += '<span class="chip daniela">Daniela Urlaub</span>';
         if (isNeutral(x.key)) chips += '<span class="chip neutral">ohne Überstunden</span>';
 
         var middle;
@@ -2450,6 +2469,7 @@
       : (raw && raw.frei ? 'Von Hand freigestellt' : 'Dienstfrei – trage hier einen Dienst ein');
     if (raw && raw.neutral) sub += ' · zählt nicht aufs Konto';
     if (hatDaniKlub(key)) sub += ' · Dani hat Klub';
+    if (hatDanielaUrlaub(key)) sub += ' · Daniela hat Urlaub';
     document.getElementById('mSub').textContent = sub;
 
     fArt.value = e && e.art ? e.art : 'dienst';
