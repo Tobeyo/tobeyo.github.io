@@ -56,6 +56,13 @@ window.NESSIE_DIENSTPLAN = {
         '2026-12-02', '2026-12-04', '2026-12-09', '2026-12-18'
         // Jänner 2027: laut Aushang kein Klub bei Dani
       ],
+      // Tage, an denen Daniela Urlaub hat (handschriftliche Liste) –
+      // im Kalender ein hohler Ring in der Urlaubs-Farbe
+      danielaUrlaub: [
+        // Dezember 2026 (31.12. noch offen – „Petra fragen“)
+        '2026-12-03', '2026-12-10', '2026-12-22',
+        '2026-12-28', '2026-12-29', '2026-12-30'
+      ],
       plan: {
         // ---- August 2026 ----
         '2026-08-03': { von: '08:30', bis: '16:30', pause: 0.5, tags: ['Seminar'] },
