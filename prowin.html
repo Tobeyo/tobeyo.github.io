@@ -195,6 +195,7 @@ main{width:100%;max-width:1120px;margin:0 auto;padding:18px 16px 30px;flex:1}
 }
 .item:hover{background:var(--card-2);border-color:var(--border-strong)}
 .item.flat{cursor:default}
+.item.minus{border-color:color-mix(in srgb, var(--danger) 55%, var(--border));background:color-mix(in srgb, var(--danger) 6%, var(--card))}
 .item.flat:hover{background:var(--card);border-color:var(--border)}
 .item .main{flex:1;min-width:0}
 .item .t{font-weight:500;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -513,6 +514,7 @@ html[data-design="raster"] .sw::after{border-radius:0}
           <button class="tag active" data-f="alle">Alle</button>
           <button class="tag" data-f="nach">Nachbestellen</button>
           <button class="tag" data-f="leer">Leer</button>
+          <button class="tag" data-f="minus">Im Minus</button>
           <button class="tag" data-f="da">Vorrätig</button>
         </div>
       </div>
@@ -805,6 +807,7 @@ function derive(){
 
 /* Bestand & Werte eines Produkts (inkl. Fallback für unbekannte IDs) */
 function bestand(pid){ return D.prod[pid] ? D.prod[pid].qty : 0; }
+const imMinus = q => q < -0.0001;
 function ekWert(pid){
   const a = D.prod[pid];
   const p = produkt(pid);
@@ -870,7 +873,7 @@ function kennzahlen(von, bis){
 }
 
 function lagerKennzahlen(){
-  let wertEk = 0, wertVk = 0, stueck = 0, artikel = 0, gefuehrt = 0, nach = 0, leer = 0;
+  let wertEk = 0, wertVk = 0, stueck = 0, artikel = 0, gefuehrt = 0, nach = 0, leer = 0, minus = 0;
   for(const p of products()){
     if(p.aktiv === false) continue;
     const q = bestand(p.id);
@@ -878,10 +881,11 @@ function lagerKennzahlen(){
     if(q > 0){ stueck += q; wertEk += q * ekWert(p.id); wertVk += q * (Number(p.listenpreis)||0); }
     if(!imSortiment(p.id)) continue;      // nie bewegt = noch kein Sortiment
     gefuehrt++;
+    if(imMinus(q)) minus++;
     if(q <= 0) leer++;
     else if(q < minBestand(p)) nach++;
   }
-  return {wertEk, wertVk, stueck, artikel, gefuehrt, nach, leer};
+  return {wertEk, wertVk, stueck, artikel, gefuehrt, nach, leer, minus};
 }
 </script>
 
@@ -1626,7 +1630,7 @@ function renderLager(){
     <div class="kpi"><div class="k">📦 Lagerwert</div><div class="v">${eur0(l.wertEk)}</div><div class="s">zum Einkaufspreis</div></div>
     <div class="kpi info"><div class="k">🏷️ Verkaufswert</div><div class="v">${eur0(l.wertVk)}</div><div class="s">${stk(l.stueck)} Stück auf Lager</div></div>
     <div class="kpi ${l.nach?'warn':''}"><div class="k">🔁 Nachbestellen</div><div class="v">${l.nach}</div><div class="s">unter Mindestbestand</div></div>
-    <div class="kpi ${l.leer?'bad':''}"><div class="k">🚫 Ausverkauft</div><div class="v">${l.leer}</div><div class="s">von ${l.gefuehrt} geführten Artikeln</div></div>`;
+    <div class="kpi ${l.leer?'bad':''}"><div class="k">🚫 Ausverkauft</div><div class="v">${l.leer}</div><div class="s">${l.minus ? `davon <b style="color:var(--danger)">${l.minus} im Minus</b>` : `von ${l.gefuehrt} geführten Artikeln`}</div></div>`;
 
   const q = $('lagerSearch').value.trim();
   let liste = products();
@@ -1635,22 +1639,25 @@ function renderLager(){
     const b = bestand(p.id);
     if(lagerFilterAkt === 'nach') return imSortiment(p.id) && b > 0 && b < minBestand(p);
     if(lagerFilterAkt === 'leer') return imSortiment(p.id) && b <= 0;
+    if(lagerFilterAkt === 'minus') return imMinus(b);
     if(lagerFilterAkt === 'da')   return b > 0;
     return true;
   });
-  liste.sort((a,b) => a.name.localeCompare(b.name,'de'));
+  // Produkte im Minus zuerst, damit sie sofort auffallen
+  liste.sort((a,b) => (imMinus(bestand(b.id)) - imMinus(bestand(a.id))) || a.name.localeCompare(b.name,'de'));
 
   const el = $('lagerList');
   if(!liste.length){
     el.innerHTML = `<div class="empty"><span class="e-ic">📦</span><p>${
-      products().length ? 'Kein Produkt passt zu diesem Filter.' : 'Noch keine Produkte. Leg das erste an – oder nutze den Starter-Katalog in den Einstellungen.'}</p></div>`;
+      products().length ? (lagerFilterAkt === 'minus' ? 'Kein Produkt ist im Minus. 👍' : 'Kein Produkt passt zu diesem Filter.') : 'Noch keine Produkte. Leg das erste an – oder nutze den Starter-Katalog in den Einstellungen.'}</p></div>`;
     return;
   }
   el.innerHTML = liste.map(p => {
     const b = bestand(p.id), mb = minBestand(p), ek = ekWert(p.id);
+    const minus = imMinus(b);
     const cls = b <= 0 ? 'bad' : (b < mb ? 'warn' : 'ok');
     const a = D.prod[p.id] || {};
-    return `<button class="item" data-p="${p.id}">
+    return `<button class="item${minus?' minus':''}" data-p="${p.id}">
         <div class="avatar" style="font-size:.95rem;font-weight:700;color:${b<=0?'var(--danger)':(b<mb?'var(--warn)':'var(--ok)')}">${stk(b)}</div>
         <div class="main">
           <div class="t">${esc(p.name)}${p.aktiv===false?' <span class="badge mut">inaktiv</span>':''}</div>
@@ -1658,7 +1665,7 @@ function renderLager(){
         </div>
         <div class="right">
           <div class="r1">${eur(Math.max(b,0) * ek)}</div>
-          <div class="r2"><span class="badge ${cls}">${b<=0?'leer':(b<mb?'knapp':'ok')}</span></div>
+          <div class="r2"><span class="badge ${cls}">${minus?'im Minus':(b<=0?'leer':(b<mb?'knapp':'ok'))}</span></div>
         </div>
       </button>`;
   }).join('');
@@ -1677,7 +1684,7 @@ function produktModal(pid, vorschlagName, danach){
 
   modalAuf(kopf(neu ? 'Neues Produkt' : p.name, neu ? 'Anlegen und sofort verwenden' : `Bestand ${stk(b)} · Ø Einkauf ${eur(ekWert(pid))}`) + `
     ${!neu ? `<div class="card" style="margin-bottom:18px;padding:14px">
-      <div class="stat-row"><span>Auf Lager</span><b>${stk(b)} Stück</b></div>
+      <div class="stat-row"><span>Auf Lager</span><b${imMinus(b)?' style="color:var(--danger)"':''}>${stk(b)} Stück${imMinus(b)?' · im Minus':''}</b></div>
       <div class="stat-row"><span>Lagerwert (Einkauf)</span><b>${eur(Math.max(b,0)*ekWert(pid))}</b></div>
       <div class="stat-row"><span>Verkauft gesamt</span><b>${stk(a.verkauftStk||0)} Stück · ${eur(a.verkauftUmsatz||0)}</b></div>
       <div class="stat-row"><span>Rohertrag daraus</span><b style="color:${(a.verkauftUmsatz-a.verkauftKosten)>=0?'var(--ok)':'var(--danger)'}">${eur((a.verkauftUmsatz||0)-(a.verkauftKosten||0))}</b></div>
@@ -1692,9 +1699,12 @@ function produktModal(pid, vorschlagName, danach){
     </div>
     <div class="grid2">
       <div class="frow"><label class="fl">Kategorie</label><select id="pKat">${KATEGORIEN.map(k=>`<option${k===katVorschlag?' selected':''}>${k}</option>`).join('')}</select></div>
-      <div class="frow"><label class="fl">Mindestbestand</label><input id="pMin" inputmode="numeric" value="${p&&p.minBestand!=null&&p.minBestand!==''?p.minBestand:''}" placeholder="${setting('minBestand')}"></div>
+      ${neu
+        ? `<div class="frow"><label class="fl">Menge vorhanden</label><input id="pMenge" inputmode="decimal" value="" placeholder="0"></div>`
+        : `<div class="frow"><label class="fl">Mindestbestand</label><input id="pMin" inputmode="numeric" value="${p.minBestand!=null&&p.minBestand!==''?p.minBestand:''}" placeholder="${setting('minBestand')}"></div>`}
     </div>
     <p class="hint" id="ekHint"></p>
+    ${neu?`<p class="hint">Menge = was du jetzt schon daheim hast. Wird gleich als Anfangsbestand eingebucht.</p>`:''}
     ${!neu?`<div class="switch" id="pAktivRow"><div><div class="sw-t">Aktiv</div><div class="sw-d">Inaktive Produkte tauchen beim Buchen nicht mehr auf.</div></div>
       <div class="sw ${p.aktiv===false?'':'on'}" id="pAktiv"></div></div>`:''}
 
@@ -1721,20 +1731,30 @@ function produktModal(pid, vorschlagName, danach){
     const doppelt = products().find(x => x.id !== pid && x.name.toLowerCase() === n.toLowerCase());
     if(doppelt) return toast('Es gibt schon ein Produkt mit diesem Namen.','err');
     const ekRoh = $('pEk').value.trim();
-    const minRoh = $('pMin').value.trim();
     const obj = {
       name: n,
       kat: $('pKat').value,
       listenpreis: inputNum($('pLp').value, 0),
       ekStart: ekRoh === '' ? '' : inputNum(ekRoh, 0),
-      minBestand: minRoh === '' ? '' : inputNum(minRoh, 0),
       aktiv: $('pAktiv') ? $('pAktiv').classList.contains('on') : true,
       ts: p ? (p.ts || Date.now()) : Date.now()
     };
+    if(!neu){
+      const minRoh = $('pMin').value.trim();
+      obj.minBestand = minRoh === '' ? '' : inputNum(minRoh, 0);
+    }
+    const menge = neu ? inputNum($('pMenge').value, 0) : 0;
     const id = pid || uid();
-    await speichere('products/' + id, obj);
+    $('pSave').disabled = true;
+    try{
+      await speichere('products/' + id, obj);
+      if(Math.abs(menge) > 0.0001) await anfangsbestandBuchen([{ pid:id, name:n, menge }]);
+    }catch(e){
+      $('pSave').disabled = false;
+      return toast('Speichern fehlgeschlagen: ' + e.message, 'err');
+    }
     modalZu();
-    toast(neu ? 'Produkt angelegt' : 'Gespeichert');
+    toast(neu ? (Math.abs(menge) > 0.0001 ? `Produkt angelegt · ${stk(menge)} Stück auf Lager` : 'Produkt angelegt') : 'Gespeichert');
     if(danach) danach({...obj, id});
   };
 
@@ -1752,6 +1772,14 @@ function produktModal(pid, vorschlagName, danach){
       modalZu(); toast('Produkt gelöscht');
     };
   }
+}
+
+/* Menge, die beim Anlegen schon daheim liegt, als Korrektur-Buchung einbuchen
+   (der Bestand kommt ja immer aus den Buchungen) */
+function anfangsbestandBuchen(items){
+  const zeilen = items.filter(i => Math.abs(i.menge) > 0.0001).map(i => ({ pid:i.pid, name:i.name, menge:i.menge, preis:0 }));
+  if(!zeilen.length) return Promise.resolve();
+  return speichere('bookings/' + uid(), { ts:Date.now(), typ:'korrektur', summe:0, notiz:'Anfangsbestand', items:zeilen });
 }
 
 function korrekturModal(pid){
@@ -2330,15 +2358,16 @@ function exportBackup(){
 /* ---------- Produktliste einfügen ---------- */
 function importModal(){
   modalAuf(kopf('Produktliste einfügen', 'Eine Zeile pro Produkt') + `
-    <p class="hint" style="margin-bottom:12px">Format: <b>Name ; Listenpreis ; Einkaufspreis</b> – Preise sind optional.<br>
-    Beispiel:<br><code style="background:rgba(255,255,255,.07);padding:3px 7px;border-radius:5px;display:inline-block;margin-top:5px">Alleskönner 1000ml; 29,90</code></p>
-    <textarea id="impText" rows="9" placeholder="Alleskönner 1000ml; 29,90&#10;Universaltuch; 19,90; 7,48&#10;Spülbürste; 14,90"></textarea>
+    <p class="hint" style="margin-bottom:12px">Format: <b>Name ; Listenpreis ; Einkaufspreis ; Menge</b> – alles außer dem Namen ist optional.
+    Die Menge ist das, was du jetzt schon daheim hast.<br>
+    Beispiel:<br><code style="background:rgba(255,255,255,.07);padding:3px 7px;border-radius:5px;display:inline-block;margin-top:5px">Alleskönner 1000ml; 29,90; ; 3</code></p>
+    <textarea id="impText" rows="9" placeholder="Alleskönner 1000ml; 29,90; ; 3&#10;Universaltuch; 19,90; 7,48; 5&#10;Spülbürste; 14,90"></textarea>
     <p class="hint" id="impHint"></p>
     <button class="btn primary block" style="margin-top:14px" id="impGo">Produkte anlegen</button>`);
 
   const parse = () => $('impText').value.split('\n').map(z => z.trim()).filter(Boolean).map(z => {
     const t = z.split(/[;\t]/).map(x => x.trim());
-    return { name: t[0], lp: t[1] ? inputNum(t[1], 0) : 0, ek: t[2] ? inputNum(t[2], '') : '' };
+    return { name: t[0], lp: t[1] ? inputNum(t[1], 0) : 0, ek: t[2] ? inputNum(t[2], '') : '', menge: t[3] ? inputNum(t[3], 0) : 0 };
   }).filter(p => p.name);
 
   $('impText').oninput = () => {
@@ -2350,15 +2379,19 @@ function importModal(){
     $('impGo').disabled = true;
     const l = parse();
     let n = 0;
+    const anfang = [];
     for(const p of l){
       if(products().some(x => nameKey(x.name) === nameKey(p.name))) continue;
-      await speichere('products/' + uid(), {
-        name: p.name, listenpreis: p.lp, ekStart: p.ek, minBestand: '',
+      const id = uid();
+      await speichere('products/' + id, {
+        name: p.name, listenpreis: p.lp, ekStart: p.ek,
         kat: /^kundengeschenk/i.test(p.name) ? 'Kundengeschenk' : 'Sonstiges',
         aktiv: true, ts: Date.now()
       });
+      anfang.push({ pid:id, name:p.name, menge:p.menge });
       n++;
     }
+    await anfangsbestandBuchen(anfang);
     modalZu(); toast(n + ' Produkte angelegt');
   };
 }
@@ -2383,23 +2416,30 @@ function seedModal(){
   modalAuf(kopf('Starter-Katalog', neu.length + ' Produkte aus der alten Excel') + `
     <p style="color:var(--muted);line-height:1.6;margin-bottom:14px">
       Legt die Produkte aus deiner bisherigen Excel-Liste an, damit du nicht alles abtippen musst.
-      <b>Bestände werden nicht übernommen</b> – die zählst du am besten einmal per Inventur durch.</p>
+      Trag rechts gleich ein, <b>wie viel du von jedem Produkt daheim hast</b> – leer lassen heißt 0.</p>
     <p class="hint warn" style="margin-bottom:16px">⚠️ Die Listenpreise stammen aus der alten Datei und sind womöglich nicht mehr aktuell. Bitte danach kurz durchgehen.</p>
     <div class="list" style="max-height:38vh;overflow-y:auto;margin-bottom:16px">
-      ${neu.map(s => `<div class="item flat"><div class="main"><div class="t">${esc(s[0])}</div></div>
-        <div class="right"><div class="r1">${eur(s[1])}</div><div class="r2">EK ca. ${eur(s[1]*setting('ekFaktor'))}</div></div></div>`).join('')}
+      ${neu.map((s,i) => `<div class="item flat"><div class="main"><div class="t">${esc(s[0])}</div>
+          <div class="d">${eur(s[1])} · EK ca. ${eur(s[1]*setting('ekFaktor'))}</div></div>
+        <input inputmode="decimal" data-seed="${i}" placeholder="0" aria-label="Menge vorhanden" style="width:64px;text-align:center;padding:8px"></div>`).join('')}
     </div>
     <button class="btn primary block" id="seedGo"${neu.length?'':' disabled'}>${neu.length?neu.length+' Produkte anlegen':'Alle schon vorhanden'}</button>`);
   $('seedGo').onclick = async () => {
     $('seedGo').disabled = true;
-    for(const s of neu){
+    const mengen = {};
+    $$('[data-seed]').forEach(i => { mengen[i.dataset.seed] = inputNum(i.value, 0); });
+    const anfang = [];
+    for(const [i, s] of neu.entries()){
       if(products().some(p => nameKey(p.name) === nameKey(s[0]))) continue;
-      await speichere('products/' + uid(), {
-        name: s[0], listenpreis: s[1], ekStart:'', minBestand:'',
+      const id = uid();
+      await speichere('products/' + id, {
+        name: s[0], listenpreis: s[1], ekStart:'',
         kat: /^kundengeschenk/i.test(s[0]) ? 'Kundengeschenk' : 'Reinigung',
         aktiv:true, ts: Date.now()
       });
+      anfang.push({ pid:id, name:s[0], menge: mengen[i] || 0 });
     }
+    await anfangsbestandBuchen(anfang);
     await speichere('settings/ready', true);
     modalZu(); toast(neu.length + ' Produkte angelegt'); geheZu('lager');
   };
@@ -2416,7 +2456,7 @@ function willkommen(){
       <div style="font-size:.86rem;color:var(--muted);line-height:1.55">Entweder den Starter-Katalog aus deiner Excel nehmen oder eigene Produkte eintippen.</div></div>
     <div class="card" style="margin-bottom:11px;padding:14px">
       <div style="font-weight:600;margin-bottom:5px">2 · Bestand einbuchen</div>
-      <div style="font-size:.86rem;color:var(--muted);line-height:1.55">Was schon daheim liegt, per <b>Inventur</b> im Lager eintragen. Neue Ware kommt später als <b>Einkauf</b> rein – damit stimmt auch der Einkaufspreis.</div></div>
+      <div style="font-size:.86rem;color:var(--muted);line-height:1.55">Was schon daheim liegt, trägst du gleich beim Anlegen als <b>Menge</b> ein (oder später per <b>Inventur</b>). Neue Ware kommt später als <b>Einkauf</b> rein – damit stimmt auch der Einkaufspreis.</div></div>
     <div class="card" style="margin-bottom:18px;padding:14px">
       <div style="font-weight:600;margin-bottom:5px">3 · Loslegen</div>
       <div style="font-size:.86rem;color:var(--muted);line-height:1.55">Bei jedem Verkauf einfach Produkte antippen, Gesamtpreis anpassen falls es ein Set war, fertig.</div></div>
