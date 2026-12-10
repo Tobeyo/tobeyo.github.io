@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="g_lernquiz" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#ffa8cb"/>
+      <stop offset="1" stop-color="#c2255c"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#g_lernquiz)"/>
+    <g fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" opacity="0.9">
+      <path d="M256 34v34"/>
+      <path d="M118 84l24 24"/>
+      <path d="M394 84l-24 24"/>
+      <path d="M66 214h34"/>
+      <path d="M412 214h34"/>
+    </g>
+    <path d="M256 102c-62 0-112 50-112 112 0 40 20 70 44 92 14 13 22 30 24 48h88c2-18 10-35 24-48 24-22 44-52 44-92 0-62-50-112-112-112z" fill="#ffffff"/>
+    <rect x="206" y="370" width="100" height="22" rx="11" fill="#ffffff"/>
+    <rect x="214" y="402" width="84" height="22" rx="11" fill="#ffffff"/>
+    <rect x="236" y="434" width="40" height="14" rx="7" fill="#ffffff"/>
+    <path d="M218 196a38 38 0 1 1 58 32c-14 9-20 18-20 34v8" fill="none" stroke="#c2255c" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="256" cy="312" r="14" fill="#c2255c"/></svg>
