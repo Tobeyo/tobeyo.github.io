@@ -460,6 +460,62 @@
     .feedback .btn { margin-top: 12px; width: 100%; }
     .kbd { font-size: 0.72rem; color: var(--n-faint); text-align: center; margin-top: 10px; }
 
+    /* ---------- Subnetz-Trainer ---------- */
+    .sn-card {
+      --k: #13a384;
+      border-color: color-mix(in srgb, var(--k) 40%, var(--n-line));
+      background:
+        radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--k) 13%, transparent), transparent 60%),
+        var(--n-surface);
+    }
+    .sn-card h2 { margin-bottom: 4px; }
+    .ipm, table.bits, .sn-input { font-family: var(--n-font-mono), ui-monospace, Menlo, Consolas, monospace; }
+    html[data-design="loch"] .ipm, html[data-design="loch"] table.bits, html[data-design="loch"] .sn-input { font-family: 'Geist Mono', ui-monospace, Menlo, Consolas, monospace; }
+    .ipm { white-space: nowrap; font-size: 0.95em; letter-spacing: -0.01em; }
+    .sn-form { display: flex; gap: 8px; }
+    .sn-input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 14px;
+      border-radius: var(--n-r);
+      border: 1.5px solid var(--n-line-2);
+      background: var(--n-field);
+      font-size: 1.15rem;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .sn-input:focus { border-color: var(--n-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--n-accent) 20%, transparent); }
+    .sn-input[aria-invalid="true"] { border-color: var(--n-warn); }
+    .sn-form .btn { flex-shrink: 0; border-radius: var(--n-r); }
+    .sn-msg { min-height: 1.3em; font-size: 0.84rem; color: var(--n-warn); font-weight: 600; margin-top: 6px; }
+    .sn-tipp {
+      margin-top: 4px;
+      padding: 10px 12px;
+      border-radius: var(--n-r);
+      background: color-mix(in srgb, var(--n-accent) 9%, transparent);
+      border: 1px dashed color-mix(in srgb, var(--n-accent) 50%, transparent);
+      font-size: 0.92rem;
+      animation: n-soft 0.35s var(--n-ease) both;
+    }
+    .sn-weg { margin-top: 8px; }
+    .sn-weg .label { margin: 6px 0 6px; }
+    ol.steps { padding-left: 22px; display: grid; gap: 5px; font-size: 0.92rem; }
+    ol.steps li::marker { color: var(--n-muted); font-weight: 700; }
+    .bits-wrap { overflow-x: auto; margin-top: 12px; }
+    table.bits { border-collapse: collapse; font-size: 0.84rem; font-variant-numeric: tabular-nums; }
+    table.bits th, table.bits td { padding: 3px 14px 3px 0; text-align: left; white-space: nowrap; }
+    table.bits thead th { font-family: var(--n-font); font-size: 0.68rem; line-height: 1.25; color: var(--n-muted); font-weight: 600; vertical-align: bottom; }
+    table.bits tbody th { font-family: var(--n-font); font-size: 0.8rem; color: var(--n-muted); font-weight: 700; }
+    table.bits .nb { font-weight: 800; padding-right: 3px; border-right: 2px solid var(--n-accent); }
+    table.bits .hb { padding-left: 3px; color: var(--n-muted); }
+    table.bits.stellen { width: 100%; max-width: 380px; table-layout: fixed; margin-top: 12px; }
+    table.bits.stellen th, table.bits.stellen td { text-align: center; padding: 4px 0; }
+    table.bits.stellen th { font-family: var(--n-font); font-size: 0.72rem; color: var(--n-muted); font-weight: 600; }
+    table.bits.stellen td { border: 1px solid var(--n-line); font-weight: 600; color: var(--n-muted); }
+    table.bits.stellen td.eins { background: color-mix(in srgb, var(--n-accent) 16%, transparent); color: var(--n-text); font-weight: 800; }
+    .qlist .sn-weg ol.steps { color: var(--n-text); }
+
     /* ---------- Ergebnis ---------- */
     .result-top { text-align: center; padding: 8px 0 4px; }
     .result-top .big-emoji { font-size: 3rem; line-height: 1; }
@@ -674,6 +730,7 @@
   <footer>Lernquiz · Nessie-Hub · <span id="fragenAnzahl"></span></footer>
 
   <script src="lernquiz-fragen.js"></script>
+  <script src="lernquiz-subnetz.js"></script>
   <script>
   /* =========================================================
      Nessie-Hub · Lernquiz
@@ -719,9 +776,14 @@
     const MODUS = {
       normal:    { name: 'Runde', faktor: 1 },
       challenge: { name: 'Tageschallenge', faktor: 2 },
-      training:  { name: 'Fehler-Training', faktor: 0.5 }
+      training:  { name: 'Fehler-Training', faktor: 0.5 },
+      subnetz:   { name: 'Subnetz-Runde', faktor: 1.5 }
     };
     const RUNDE = 10;            // Fragen pro Runde
+    const SUB_RUNDE = 8;         // Aufgaben pro Runde im Subnetz-Trainer
+    const SN = window.LQ_SUBNETZ || null;
+    const TAGE_MAX = 70;         // so viele Tage Verlauf behält die Statistik
+    const ZEIT_MAX = 180000;     // längere Pausen zählen höchstens 3 Minuten Lernzeit
     const PERFEKT_BONUS = 50;    // für eine Runde ohne Fehler (× Modus-Faktor)
     const COMBO_MAX = 5;         // höchstens +50 %
     const SICHER_AB = 2;         // so oft in Folge richtig = „sitzt“
@@ -804,7 +866,10 @@
       return {
         name: name, key: key, p: 0, r: 0, f: 0, runden: 0, perfekt: 0, lauf: 0, bestLauf: 0,
         schwerR: 0, trainingR: 0, challenges: 0,
+        subR: 0, subF: 0, subT: {},           // Subnetz-Trainer: richtig, falsch, je Aufgabenart
+        zeit: 0, lerntage: 0, bestSerie: 0,   // Lernzeit in Sekunden
         serie: { n: 0, d: '' }, woche: { id: '', p: 0 }, tag: { id: '', p: 0, r: 0, n: 0 },
+        tage: {},                             // Verlauf je Tag für die Statistik
         kat: leereKat(), abz: {}, ids: [], erstellt: Date.now(), ts: Date.now()
       };
     }
@@ -813,7 +878,8 @@
       const b = neuesProfil(key, key);
       if (!p || typeof p !== 'object') return b;
       b.name = sauberName(p.name) || key;
-      ['p', 'r', 'f', 'runden', 'perfekt', 'lauf', 'bestLauf', 'schwerR', 'trainingR', 'challenges', 'erstellt', 'ts']
+      ['p', 'r', 'f', 'runden', 'perfekt', 'lauf', 'bestLauf', 'schwerR', 'trainingR', 'challenges', 'erstellt', 'ts',
+        'subR', 'subF', 'zeit', 'lerntage', 'bestSerie']
         .forEach(function (k) { b[k] = Math.max(0, num(p[k], b[k])); });
       if (p.serie) b.serie = { n: num(p.serie.n), d: str(p.serie.d, 10) };
       if (p.woche) b.woche = { id: str(p.woche.id, 10), p: num(p.woche.p) };
@@ -822,6 +888,25 @@
       if (p.abz && typeof p.abz === 'object') Object.keys(p.abz).forEach(function (id) { if (ABZ_BY_ID[id]) b.abz[id] = num(p.abz[id], 1); });
       const ids = Array.isArray(p.ids) ? p.ids : (p.ids && typeof p.ids === 'object' ? Object.values(p.ids) : []);
       b.ids = ids.filter(function (x) { return typeof x === 'string'; }).slice(-60);
+      if (p.subT && typeof p.subT === 'object') Object.keys(p.subT).forEach(function (t) {
+        if (SN ? !SN.TYPEN[t] : !/^[a-z]{2,12}$/.test(t)) return;
+        const x = p.subT[t] || {};
+        b.subT[t] = { r: Math.max(0, num(x.r)), f: Math.max(0, num(x.f)) };
+      });
+      if (p.tage && typeof p.tage === 'object') {
+        Object.keys(p.tage).filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d); }).sort().slice(-TAGE_MAX).forEach(function (d) {
+          const x = p.tage[d] || {}, k = {};
+          if (x.k && typeof x.k === 'object') Object.keys(x.k).forEach(function (kk) {
+            if (!KAT[kk] && kk !== 'sn') return;
+            const y = x.k[kk] || {};
+            k[kk] = { r: Math.max(0, num(y.r)), f: Math.max(0, num(y.f)) };
+          });
+          b.tage[d] = { p: Math.max(0, num(x.p)), r: Math.max(0, num(x.r)), f: Math.max(0, num(x.f)), n: Math.max(0, num(x.n)), z: Math.max(0, num(x.z)), k: k };
+        });
+      }
+      // Ältere Profile kennen diese Zähler noch nicht: so gut es geht nachtragen
+      b.bestSerie = Math.max(b.bestSerie, b.serie.n);
+      b.lerntage = Math.max(b.lerntage, b.serie.n, Object.keys(b.tage).length);
       return b;
     }
 
@@ -835,23 +920,39 @@
       if (p.ids.length > 60) p.ids = p.ids.slice(-60);
       p.runden++;
       p.p += rd.punkte;
+      // Tagesverlauf für die Statistik; ein neuer Tag zählt als Lerntag
+      // (außer es ist der Tag, der schon in der Serie steckt)
+      if (!p.tage[rd.datum] && rd.datum !== p.serie.d) p.lerntage++;
+      const tag = p.tage[rd.datum] || (p.tage[rd.datum] = { p: 0, r: 0, f: 0, n: 0, z: 0, k: {} });
+      const zeit = Math.max(0, num(rd.zeit));
+      tag.p += rd.punkte; tag.n++; tag.z += zeit;
+      p.zeit += zeit;
       let richtig = 0;
       rd.antworten.forEach(function (a) {
         const k = p.kat[a.k] || (p.kat[a.k] = { p: 0, r: 0, f: 0 });
+        const sub = String(a.id).indexOf('sn-') === 0 ? a.id.slice(3) : '';
+        const tk = sub ? 'sn' : a.k;
+        const tx = tag.k[tk] || (tag.k[tk] = { r: 0, f: 0 });
+        const st = sub ? p.subT[sub] || (p.subT[sub] = { r: 0, f: 0 }) : null;
         k.p += a.pts;
         if (a.ok) {
-          richtig++; p.r++; k.r++;
+          richtig++; p.r++; k.r++; tag.r++; tx.r++;
+          if (st) { p.subR++; st.r++; }
           p.lauf++; if (p.lauf > p.bestLauf) p.bestLauf = p.lauf;
           if (a.s === 3) p.schwerR++;
           if (rd.modus === 'training') p.trainingR++;
         } else {
-          p.f++; k.f++; p.lauf = 0;
+          p.f++; k.f++; p.lauf = 0; tag.f++; tx.f++;
+          if (st) { p.subF++; st.f++; }
         }
       });
+      const tage = Object.keys(p.tage).sort();
+      if (tage.length > TAGE_MAX) tage.slice(0, tage.length - TAGE_MAX).forEach(function (d) { delete p.tage[d]; });
       if (rd.perfekt) p.perfekt++;
       if (rd.woche > p.woche.id) p.woche = { id: rd.woche, p: 0 };
       if (rd.woche === p.woche.id) p.woche.p += rd.punkte;
       if (rd.datum > p.serie.d) p.serie = { n: p.serie.d === rd.gestern ? p.serie.n + 1 : 1, d: rd.datum };
+      p.bestSerie = Math.max(p.bestSerie, p.serie.n);
       if (rd.modus === 'challenge') {
         p.challenges++;
         if (rd.datum > p.tag.id) p.tag = { id: rd.datum, p: rd.punkte, r: richtig, n: rd.antworten.length };
@@ -885,6 +986,8 @@
       { id: 'training25', icon: '🩹', name: 'Fehlerjäger', text: '25 Fragen im Fehler-Training richtig', ziel: function (p) { return [p.trainingR, 25]; } },
       { id: 'challenge1', icon: '☀️', name: 'Herausgefordert', text: 'Die erste Tageschallenge', ziel: function (p) { return [p.challenges, 1]; } },
       { id: 'challenge7', icon: '🏆', name: 'Stammgast', text: '7 Tageschallenges gespielt', ziel: function (p) { return [p.challenges, 7]; } },
+      { id: 'subnetz25', icon: '🧮', name: 'Subnetz-Rechner', text: '25 Subnetz-Aufgaben richtig gerechnet', ziel: function (p) { return [p.subR, 25]; } },
+      { id: 'subnetz100', icon: '🛰️', name: 'Subnetz-Profi', text: '100 Subnetz-Aufgaben richtig gerechnet', ziel: function (p) { return [p.subR, 100]; } },
       { id: 'eule', icon: '🦉', name: 'Nachteule', text: 'Eine Runde nach 22 Uhr', ziel: null },
       { id: 'frueh', icon: '🌅', name: 'Frühaufsteher', text: 'Eine Runde vor 7 Uhr früh', ziel: null },
       { id: 'level5', icon: '🎖️', name: 'Level 5', text: 'Level 5 erreicht', ziel: function (p) { return [levelInfo(p.p).level, 5]; } },
@@ -1164,7 +1267,7 @@
     function render(still) {
       const p = ich();
       if (!p) view = 'login';
-      else if (view === 'login') view = 'home';
+      else if (view === 'login' || (view === 'quiz' && !Q)) view = 'home';
       const app = $('app');
       const imQuiz = view === 'quiz';
       $('tabs').hidden = !p || imQuiz;
@@ -1174,7 +1277,7 @@
       let html = '';
       if (view === 'login') html = viewLogin();
       else if (view === 'home') html = viewHome(p);
-      else if (view === 'quiz') html = viewQuiz();
+      else if (view === 'quiz') html = Q && Q.modus === 'subnetz' ? viewSubnetz() : viewQuiz();
       else if (view === 'ergebnis') html = viewErgebnis(p);
       else if (view === 'rang') html = viewRang(p);
       else if (view === 'abz') html = viewAbz(p);
@@ -1254,7 +1357,7 @@
       if (S.laufend && S.laufend.key === S.aktiv) {
         const l = S.laufend;
         h += '<section class="card"><div class="row" style="justify-content:space-between;flex-wrap:nowrap">' +
-          '<div><b>Angefangene ' + esc(MODUS[l.modus].name) + '</b><div class="small muted">' + l.antworten.length + ' von ' + l.ids.length + ' Fragen beantwortet</div></div>' +
+          '<div><b>Angefangene ' + esc(MODUS[l.modus].name) + '</b><div class="small muted">' + l.antworten.length + ' von ' + l.ids.length + (l.modus === 'subnetz' ? ' Aufgaben gelöst' : ' Fragen beantwortet') + '</div></div>' +
           '<div class="row" style="flex-wrap:nowrap"><button class="btn ghost" data-act="verwerfen" title="Bisherige Punkte werden verbucht">Beenden</button><button class="btn primary" data-act="fortsetzen">Weiter</button></div>' +
         '</div></section>';
       }
@@ -1304,6 +1407,24 @@
         '<p class="hint">Zuerst kommen Fragen, die du noch nicht kennst oder zuletzt falsch hattest.</p>' +
       '</section>';
 
+      // Subnetz-Trainer
+      if (SN) {
+        const sw = [0, 1, 2, 3].indexOf(wahl.sn) >= 0 ? wahl.sn : 1;
+        const n = p.subR + p.subF;
+        h += '<section class="card sn-card"><h2>🧮 Subnetz-Trainer</h2>' +
+          '<p class="muted small">Immer neue Rechenaufgaben zu IP-Adressen, Masken, Netz- und Broadcastadressen. Du rechnest selbst statt anzukreuzen und bekommst dafür <b>1,5-fache Punkte</b>.</p>' +
+          '<div class="label">Schwierigkeit</div><div class="seg" role="radiogroup" aria-label="Schwierigkeit im Subnetz-Trainer">' +
+          [1, 2, 3].map(function (s) {
+            return '<button type="button" role="radio" aria-checked="' + (sw === s) + '" data-act="snstufe" data-s="' + s + '" class="' + (sw === s ? 'on' : '') + '">' + STUFE[s].name + '<small>' + snPunkte(s) + ' P</small></button>';
+          }).join('') +
+          '<button type="button" role="radio" aria-checked="' + (sw === 0) + '" data-act="snstufe" data-s="0" class="' + (sw === 0 ? 'on' : '') + '">Gemischt<small>' + snPunkte(1) + '–' + snPunkte(3) + ' P</small></button>' +
+          '</div>' +
+          '<p class="hint" style="text-align:left">' + SN_STUFE[sw] + '</p>' +
+          '<button class="btn primary big" data-act="subnetz">Rechnen · ' + SUB_RUNDE + ' Aufgaben</button>' +
+          '<p class="hint">' + (n ? 'Bisher ' + fmt(p.subR) + ' von ' + fmt(n) + ' Aufgaben richtig (' + prozent(p.subR, p.subF) + ' %). ' : '') + 'Zu jeder Aufgabe gibt es den Lösungsweg.</p>' +
+        '</section>';
+      }
+
       // Fehler-Training
       h += '<section class="card training"><div class="row">' +
         '<div><h2>🩹 Fehler-Training</h2><p class="muted small">' +
@@ -1320,11 +1441,13 @@
         '<tr><td>Tageschallenge</td><td>× 2</td></tr>' +
         '<tr><td>Fehler-Training (Wiederholung)</td><td>× ½</td></tr>' +
         '<tr><td>50:50-Joker (einmal pro Runde)</td><td>½ Punkte für die Frage</td></tr>' +
+        '<tr><td>Subnetz-Trainer: selbst gerechnet</td><td>× 1,5</td></tr>' +
+        '<tr><td>💡 Tipp im Subnetz-Trainer</td><td>½ Punkte für die Aufgabe</td></tr>' +
         '</table>' +
         '<ul><li>Falsche Antworten kosten nichts – aber die Combo ist weg.</li>' +
         '<li>Jede Erklärung lesen lohnt sich: falsche Fragen kommen im Fehler-Training wieder.</li>' +
         '<li>Eine Frage „sitzt“, wenn du sie ' + SICHER_AB + '-mal in Folge richtig hattest.</li>' +
-        '<li>Tastatur: <b>1–4</b> antworten, <b>J</b> Joker, <b>Enter</b> weiter.</li></ul>' +
+        '<li>Tastatur: <b>1–4</b> antworten, <b>J</b> Joker, <b>Enter</b> weiter. Im Subnetz-Trainer prüft <b>Enter</b> die Eingabe, <b>T</b> zeigt den Tipp.</li></ul>' +
         '</details></section>';
       return h;
     }
@@ -1360,13 +1483,195 @@
         jokerFrei: true,
         weg: null,          // beim Joker entfernte Antworten der aktuellen Frage
         gewaehlt: null,     // gewählte Antwort (Index in a[]) der aktuellen Frage
-        start: Date.now()
+        start: Date.now(),
+        t0: Date.now(),     // letzte Aktivität – für die Lernzeit
+        zeit: 0             // Lernzeit dieser Runde in ms
       };
       merkeLaufend();
       geheZu('quiz');
     }
     function merkeLaufend() { S.laufend = Q; speichern(); }
     function aktuelleFrage() { return BY_ID[Q.ids[Q.i]]; }
+    // Lernzeit fortschreiben; lange Pausen zählen nur begrenzt
+    function zeitMerken(runde) {
+      const now = Date.now();
+      runde.zeit = num(runde.zeit) + Math.min(Math.max(now - num(runde.t0, now), 0), ZEIT_MAX);
+      runde.t0 = now;
+    }
+    let letzteAntwort = 0;   // gegen versehentliches Weiterblättern mit gedrückter Enter-Taste
+
+    /* ---------- Subnetz-Trainer ---------- */
+    const SN_ART = {
+      ip: { mode: 'decimal', ph: 'z. B. 10.0.0.0' },
+      zahl: { mode: 'numeric', ph: 'Zahl' },
+      praefix: { mode: 'numeric', ph: 'z. B. 24' },
+      bin: { mode: 'numeric', ph: '8 Stellen aus 0 und 1' }
+    };
+    const SN_STUFE = {
+      1: 'Binärzahlen, Masken, Präfixe und private Adressen',
+      2: 'Netz-, Broadcast- und Host-Adressen im 4. Oktett, Subnetting',
+      3: 'Größere Netze, das n-te Subnetz, Wildcard-Masken und Sammelrouten',
+      0: 'Von leicht bis schwer, in dieser Reihenfolge'
+    };
+    function snPunkte(s) { return Math.round(STUFE[s].p * MODUS.subnetz.faktor); }
+    // Text mit **fett**, Hochzahlen und Adressen in Schreibmaschinenschrift
+    function snText(s) {
+      return esc(s)
+        .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+        .replace(/2\^(\d+)/g, '2<sup>$1</sup>')
+        .replace(/\b(\d{1,3}(?:\.\d{1,3}){3}(?:\/\d{1,2})?)/g, '<span class="ipm">$1</span>')
+        .replace(/(^|[\s(])(\/\d{1,2})\b/g, '$1<span class="ipm">$2</span>')
+        .replace(/\b([01]{8})\b/g, '<span class="ipm">$1</span>');
+    }
+    function starteSubnetz(stufe) {
+      if (!SN) { toast('Der Subnetz-Trainer konnte nicht geladen werden'); return; }
+      if (S.laufend && S.laufend.antworten && S.laufend.antworten.length) bucheAb(S.laufend, true);
+      const aufgaben = SN.runde(stufe, SUB_RUNDE);
+      Q = {
+        key: S.aktiv,
+        modus: 'subnetz',
+        k: 'netz', s: stufe,
+        ids: aufgaben.map(function (a) { return 'sn-' + a.typ; }),
+        aufgaben: aufgaben,
+        i: 0,
+        antworten: [],
+        combo: 0,
+        tipp: false,        // Tipp bei der aktuellen Aufgabe geöffnet
+        eingabe: '',        // angefangene Eingabe (bleibt beim Tipp erhalten)
+        gewaehlt: null,     // gegebene Antwort der aktuellen Aufgabe
+        start: Date.now(),
+        t0: Date.now(),
+        zeit: 0
+      };
+      merkeLaufend();
+      geheZu('quiz');
+      fokusEingabe();
+    }
+    function fokusEingabe() {
+      // Am Handy nicht von selbst die Tastatur aufklappen – das verdeckt die Aufgabe
+      const inp = $('snInput');
+      if (inp && window.matchMedia && window.matchMedia('(hover: hover)').matches) inp.focus({ preventScroll: true });
+    }
+    function fokusWeiter() {
+      const w = $('weiterBtn'), fb = document.querySelector('.feedback');
+      if (w) w.focus({ preventScroll: true });
+      if (fb) fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+    function bitTabelle(a) {
+      if (a.stellen != null) {
+        const w = [128, 64, 32, 16, 8, 4, 2, 1];
+        return '<table class="bits stellen"><tr>' + w.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr><tr>' +
+          w.map(function (x) { const e = (a.stellen & x) ? 1 : 0; return '<td class="' + (e ? 'eins' : '') + '">' + e + '</td>'; }).join('') + '</tr></table>';
+      }
+      const b = a.bits;
+      if (!b) return '';
+      return '<div class="bits-wrap"><table class="bits"><thead><tr><th></th><th>Adresse</th><th>' + (b.o + 1) + '. Oktett binär<br>Netz | Host</th></tr></thead><tbody>' +
+        b.zeilen.map(function (z) {
+          const s = SN.bin8(SN.okt(z[1], b.o));
+          return '<tr><th>' + esc(z[0]) + '</th><td>' + SN.zahlZuIp(z[1]) + '</td><td><span class="nb">' + s.slice(0, b.nb) + '</span><span class="hb">' + s.slice(b.nb) + '</span></td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }
+    function loesungsweg(a) {
+      return '<div class="sn-weg"><div class="label">So rechnest du</div><ol class="steps">' +
+        a.schritte.map(function (s) { return '<li>' + snText(s) + '</li>'; }).join('') + '</ol>' + bitTabelle(a) + '</div>';
+    }
+    function viewSubnetz() {
+      const a = Q.aufgaben[Q.i];
+      const beantwortet = Q.gewaehlt != null;
+      const punkte = Q.antworten.reduce(function (s, x) { return s + x.pts; }, 0);
+      let h = '<section class="card quiz sn">';
+      h += '<div class="qhead"><button class="qx" data-act="abbrechen" aria-label="Runde beenden">✕</button><div class="qprog" aria-hidden="true">' +
+        Q.ids.map(function (id, i) {
+          const x = Q.antworten[i];
+          return '<i class="' + (x ? (x.ok ? 'ok' : 'no') : (i === Q.i ? 'now' : '')) + '"></i>';
+        }).join('') + '</div><div class="qpts">⭐ ' + fmt(punkte) + '</div></div>';
+      h += '<div class="qmeta"><span class="chip k" style="--k:' + KAT.netz.farbe + '">🧮 Subnetz-Trainer</span>' +
+        '<span class="chip s' + a.stufe + '">' + STUFE[a.stufe].name + ' · ' + snPunkte(a.stufe) + ' P</span>' +
+        '<span class="chip">' + esc(a.thema) + '</span></div>';
+      h += '<div class="qnum">Aufgabe ' + (Q.i + 1) + ' von ' + Q.ids.length + '</div>';
+      h += '<h2 class="qtext">' + snText(a.frage) + '</h2>';
+      if (a.art === 'wahl') {
+        h += '<div class="answers">' + a.optionen.map(function (o, i) {
+          let cls = 'ans';
+          if (beantwortet) {
+            if (o === a.loesung) cls += ' richtig' + (Q.gewaehlt === o ? ' pop' : '');
+            else if (o === Q.gewaehlt) cls += ' falsch shake';
+            else cls += ' blass';
+          }
+          return '<button type="button" class="' + cls + '" data-act="subwahl" data-v="' + esc(o) + '"' + (beantwortet ? ' disabled' : '') + '>' +
+            '<span class="lt">' + (i + 1) + '</span><span>' + esc(o) + '</span></button>';
+        }).join('') + '</div>';
+      } else if (!beantwortet) {
+        const e = SN_ART[a.art];
+        h += '<form class="sn-form" id="snForm" autocomplete="off">' +
+          '<input id="snInput" class="sn-input" inputmode="' + e.mode + '" enterkeyhint="done" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40"' +
+          ' placeholder="' + e.ph + '" aria-label="Deine Antwort" aria-describedby="snMsg" value="' + esc(Q.eingabe || '') + '">' +
+          '<button class="btn primary" type="submit">Prüfen</button></form>' +
+          '<p class="sn-msg" id="snMsg" role="status"></p>';
+      }
+      if (!beantwortet) {
+        if (Q.tipp) h += '<div class="sn-tipp">💡 ' + snText(a.tipp) + '</div>';
+        const bonus = Math.min(Q.combo, COMBO_MAX) * 10;
+        h += '<div class="qfoot"><span class="combo' + (Q.combo >= 2 ? ' heiss' : '') + '">' +
+          (Q.combo >= 1 ? '🔥 ' + Q.combo + ' in Folge · nächste +' + bonus + ' %' : 'Combo: richtige Antworten in Folge geben Bonus') + '</span>' +
+          '<button class="btn joker" data-act="subtipp"' + (Q.tipp ? ' disabled' : '') + ' title="Zeigt den ersten Rechenschritt – halbe Punkte">💡 Tipp' + (Q.tipp ? '' : ' · ½ P') + '</button></div>';
+        h += '<p class="kbd">' + (a.art === 'wahl' ? 'Tasten 1–' + a.optionen.length : 'Enter prüft') + ' · T für Tipp</p>';
+      } else {
+        const x = Q.antworten[Q.i];
+        h += '<div class="feedback ' + (x.ok ? 'ok' : 'no') + '">' +
+          '<div class="fb-title">' + (x.ok ? lob(x) + ' +' + x.pts + ' P' : 'Leider falsch') + '</div>' +
+          (a.art === 'wahl' ? '' : '<p>Deine Antwort: <span class="ipm">' + esc(x.wahl) + '</span></p>') +
+          (x.ok ? '' : '<p><b>Richtig ist:</b> <span class="ipm">' + esc(SN.anzeige(a)) + '</span></p>') +
+          loesungsweg(a) +
+          '<button class="btn primary" data-act="weiter" id="weiterBtn">' + (Q.i + 1 < Q.ids.length ? 'Weiter →' : 'Zum Ergebnis →') + '</button>' +
+        '</div>';
+      }
+      h += '</section>';
+      return h;
+    }
+    function subAntwort(eingabe) {
+      if (!Q || Q.modus !== 'subnetz' || Q.gewaehlt != null) return;
+      const a = Q.aufgaben[Q.i];
+      const r = SN.pruefe(a, eingabe);
+      if (!r.gueltig) {
+        // Nur ein Formatfehler: Hinweis zeigen, nichts werten
+        const msg = $('snMsg'), inp = $('snInput');
+        if (msg) msg.textContent = r.hinweis;
+        if (inp) { inp.setAttribute('aria-invalid', 'true'); inp.focus(); }
+        return;
+      }
+      Q.gewaehlt = r.wert;
+      Q.combo = r.ok ? Q.combo + 1 : 0;
+      const pts = r.ok ? punkteFuer(a.stufe, Q.combo, Q.tipp, 'subnetz') : 0;
+      Q.antworten.push({ id: 'sn-' + a.typ, k: 'netz', s: a.stufe, ok: r.ok, pts: pts, joker: Q.tipp, combo: Q.combo, wahl: r.wert });
+      zeitMerken(Q);
+      letzteAntwort = Date.now();
+      merkeLaufend();
+      render();
+      fokusWeiter();
+    }
+    function subTipp() {
+      if (!Q || Q.modus !== 'subnetz' || Q.gewaehlt != null || Q.tipp) return;
+      const inp = $('snInput');
+      if (inp) Q.eingabe = inp.value;
+      Q.tipp = true;
+      merkeLaufend();
+      render();
+      fokusEingabe();
+    }
+    function subTaste(e, k) {
+      const a = Q.aufgaben[Q.i];
+      if (k === 't') { e.preventDefault(); subTipp(); return; }
+      if (a.art === 'wahl') {
+        let i = k.length === 1 ? '123'.indexOf(k) : -1;
+        if (k === 'j' && a.optionen[0] === 'Ja') i = 0;
+        if (k === 'n' && a.optionen[1] === 'Nein') i = 1;
+        if (i >= 0 && i < a.optionen.length) { e.preventDefault(); subAntwort(a.optionen[i]); }
+        return;
+      }
+      // Gleich lostippen, ohne erst ins Feld zu klicken
+      if (k.length === 1 && /[0-9.,\/]/.test(k)) { const inp = $('snInput'); if (inp) inp.focus(); }
+    }
 
     function viewQuiz() {
       const f = aktuelleFrage();
@@ -1439,6 +1744,8 @@
       const pts = ok ? punkteFuer(f.s, Q.combo, joker, Q.modus) : 0;
       Q.antworten.push({ id: f.id, k: f.k, s: f.s, ok: ok, pts: pts, joker: joker, combo: Q.combo, wahl: ai });
       merkeAntwort(f.id, ok);
+      zeitMerken(Q);
+      letzteAntwort = Date.now();
       merkeLaufend();
       render();
       const w = $('weiterBtn');
@@ -1457,9 +1764,12 @@
       Q.i++;
       Q.gewaehlt = null;
       Q.weg = null;
+      Q.tipp = false;
+      Q.eingabe = '';
       merkeLaufend();
       render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (Q.modus === 'subnetz') fokusEingabe();
     }
     // Rechnet eine (auch abgebrochene) Runde ab und merkt sie zum Hochladen vor
     function bucheAb(runde, abgebrochen) {
@@ -1472,6 +1782,7 @@
         id: neueId(), key: runde.key, name: vorher.name, ts: Date.now(),
         datum: datumId(), gestern: gesternId(), woche: wocheId(),
         modus: runde.modus, punkte: summe, bonus: bonus, perfekt: perfekt,
+        zeit: Math.round(num(runde.zeit) / 1000),
         antworten: runde.antworten.map(function (a) { return { id: a.id, k: a.k, s: a.s, ok: a.ok, pts: a.pts }; }),
         abz: {}
       };
@@ -1488,6 +1799,7 @@
     }
     function beendeRunde(abgebrochen) {
       const runde = Q;
+      zeitMerken(runde);   // auch das Lesen der letzten Erklärung ist Lernzeit
       Q = null;
       S.laufend = null;
       if (!runde.antworten.length) { speichern(); geheZu('home'); return; }
@@ -1523,14 +1835,21 @@
         '<div class="xp" style="margin-top:18px"><div class="bar"><i data-w="' + Math.round(lv1.anteil * 100) + '%"></i></div>' +
         '<div class="xp-info"><span>Level ' + lv1.level + ' · ' + titel(lv1.level) + '</span><span>noch ' + fmt(lv1.next - E.nachher.p) + ' P bis Level ' + (lv1.level + 1) + '</span></div></div>' +
         '<div class="row" style="margin-top:16px">' +
-          (E.runde.modus === 'normal' ? '<button class="btn primary" data-act="nochmal">Nochmal</button>' : '') +
-          (faelligeFehler().length ? '<button class="btn' + (E.runde.modus === 'normal' ? '' : ' primary') + '" data-act="training">🩹 Fehler üben (' + faelligeFehler().length + ')</button>' : '') +
+          (E.runde.modus === 'normal' || E.runde.modus === 'subnetz' ? '<button class="btn primary" data-act="nochmal">Nochmal</button>' : '') +
+          (faelligeFehler().length && E.runde.modus !== 'subnetz' ? '<button class="btn' + (E.runde.modus === 'normal' ? '' : ' primary') + '" data-act="training">🩹 Fehler üben (' + faelligeFehler().length + ')</button>' : '') +
           '<button class="btn" data-act="tab" data-tab="home">Übersicht</button>' +
           '<button class="btn" data-act="tab" data-tab="rang" data-rang="' + (E.runde.modus === 'challenge' ? 'heute' : 'woche') + '">🏆 Rangliste</button>' +
         '</div></section>';
-      h += '<section class="card"><h2>Deine Antworten</h2><ul class="qlist">' + rd.antworten.map(function (a, i) {
-        const f = BY_ID[a.id];
+      h += '<section class="card"><h2>' + (E.runde.aufgaben ? 'Deine Aufgaben' : 'Deine Antworten') + '</h2><ul class="qlist">' + rd.antworten.map(function (a, i) {
         const w = E.runde.antworten[i] && E.runde.antworten[i].wahl;
+        const auf = E.runde.aufgaben && E.runde.aufgaben[i];
+        if (auf) {
+          return '<li><details' + (a.ok ? '' : ' open') + '><summary><span class="mk ' + (a.ok ? 'ok' : 'no') + '">' + (a.ok ? '✓' : '✗') + '</span>' +
+            '<span>' + snText(auf.frage) + '</span><span class="pt">' + (a.ok ? '+' + a.pts : '0') + '</span></summary>' +
+            '<div class="body">' + (a.ok ? '' : '<div class="dn">Deine Antwort: ' + esc(w != null ? w : '–') + '</div>') +
+            '<div class="rt">✓ ' + esc(SN.anzeige(auf)) + '</div>' + loesungsweg(auf) + '</div></details></li>';
+        }
+        const f = BY_ID[a.id];
         return '<li><details' + (a.ok ? '' : ' open') + '><summary><span class="mk ' + (a.ok ? 'ok' : 'no') + '">' + (a.ok ? '✓' : '✗') + '</span>' +
           '<span>' + esc(f.q) + '</span><span class="pt">' + (a.ok ? '+' + a.pts : '0') + '</span></summary>' +
           '<div class="body">' + (f.c ? '<pre class="code"><code>' + esc(f.c) + '</code></pre>' : '') +
@@ -1744,11 +2063,17 @@
           if (el.dataset.rang) ui.rang = el.dataset.rang;
           geheZu(el.dataset.tab);
           break;
-        case 'kat': S.wahl.k = el.dataset.k; speichern(); render(); break;
-        case 'stufe': S.wahl.s = Number(el.dataset.s); speichern(); render(); break;
+        // Auswahl ändern: still neu zeichnen, ohne dass alle Karten neu einfliegen
+        case 'kat': S.wahl.k = el.dataset.k; speichern(); render(true); break;
+        case 'stufe': S.wahl.s = Number(el.dataset.s); speichern(); render(true); break;
+        case 'snstufe': S.wahl.sn = Number(el.dataset.s); speichern(); render(true); break;
         case 'start': starteRunde('normal', waehleFragen(S.wahl.k, S.wahl.s), { k: S.wahl.k, s: S.wahl.s }); break;
+        case 'subnetz': starteSubnetz([0, 1, 2, 3].indexOf(S.wahl.sn) >= 0 ? S.wahl.sn : 1); break;
+        case 'subwahl': subAntwort(el.dataset.v); break;
+        case 'subtipp': subTipp(); break;
         case 'nochmal': {
           const r = letztesErgebnis && letztesErgebnis.runde;
+          if (r && r.modus === 'subnetz') { starteSubnetz(r.s); break; }
           const k = r && r.k || S.wahl.k, s = r && r.s != null ? r.s : S.wahl.s;
           starteRunde('normal', waehleFragen(k, s), { k: k, s: s });
           break;
@@ -1765,19 +2090,24 @@
         case 'weiter': weiter(); break;
         case 'abbrechen':
           if (!Q.antworten.length) { Q = null; S.laufend = null; speichern(); geheZu('home'); break; }
-          oeffneSheet('<h2>Runde beenden?</h2><p>Du hast ' + Q.antworten.length + ' von ' + Q.ids.length + ' Fragen beantwortet. Die Punkte bis hierher werden gutgeschrieben' +
+          oeffneSheet('<h2>Runde beenden?</h2><p>Du hast ' + Q.antworten.length + ' von ' + Q.ids.length + (Q.modus === 'subnetz' ? ' Aufgaben gelöst' : ' Fragen beantwortet') + '. Die Punkte bis hierher werden gutgeschrieben' +
             (Q.modus === 'challenge' ? ' – die Tageschallenge gilt dann als gespielt.' : '.') + '</p>' +
             '<div class="row end"><button class="btn" data-act="sheetzu">Weiterspielen</button><button class="btn primary" data-act="beenden">Beenden</button></div>');
           break;
         case 'beenden': schliesseSheet(); if (Q) beendeRunde(true); break;
-        case 'fortsetzen':
-          if (S.laufend && S.laufend.ids.every(function (id) { return BY_ID[id]; })) { Q = S.laufend; geheZu('quiz'); }
+        case 'fortsetzen': {
+          const l = S.laufend;
+          const ok = l && (l.modus === 'subnetz'
+            ? !!SN && Array.isArray(l.aufgaben) && l.aufgaben.length === l.ids.length
+            : l.ids.every(function (id) { return BY_ID[id]; }));
+          if (ok) { Q = l; Q.t0 = Date.now(); geheZu('quiz'); if (Q.modus === 'subnetz') fokusEingabe(); }
           else { S.laufend = null; speichern(); render(); }
           break;
+        }
         case 'verwerfen': {
           // Bisherige Antworten zählen trotzdem – nur der Rest der Runde verfällt
           const l = S.laufend;
-          if (l && l.antworten.length) { Q = l; beendeRunde(true); }
+          if (l && l.antworten.length) { Q = l; Q.t0 = Date.now(); beendeRunde(true); }
           else { S.laufend = null; speichern(); render(); }
           break;
         }
@@ -1794,11 +2124,17 @@
       }
     });
     document.addEventListener('submit', function (e) {
+      if (e.target.id === 'snForm') { e.preventDefault(); subAntwort($('snInput').value); return; }
       if (e.target.id !== 'nameForm') return;
       e.preventDefault();
       anmelden($('nameInput').value);
     });
     document.addEventListener('input', function (e) {
+      if (e.target.id === 'snInput') {
+        if (Q) Q.eingabe = e.target.value;
+        if (e.target.getAttribute('aria-invalid')) { e.target.removeAttribute('aria-invalid'); $('snMsg').textContent = ''; }
+        return;
+      }
       if (e.target.id !== 'suche') return;
       ui.suche = e.target.value;
       zeichneKatalogListe();
@@ -1806,14 +2142,18 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && $('sheet')) { schliesseSheet(); return; }
       if (view !== 'quiz' || !Q || $('sheet') || e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;   // Tippen im Antwortfeld
       const k = e.key.toLowerCase();
       if (Q.gewaehlt == null) {
+        if (Q.modus === 'subnetz') { subTaste(e, k); return; }
         const pos = '1234'.indexOf(k) >= 0 ? '1234'.indexOf(k) : 'abcd'.indexOf(k);
         if (pos >= 0 && k.length === 1) { e.preventDefault(); antworte(Q.reihen[Q.i][pos]); return; }
         if (k === 'j') { e.preventDefault(); joker(); }
       } else if (k === 'enter' || k === ' ') {
         if (document.activeElement && document.activeElement.id === 'weiterBtn' && k === ' ') return;
-        e.preventDefault(); weiter();
+        e.preventDefault();
+        if (Date.now() - letzteAntwort > 300) weiter();
       }
     });
     // Anderer Tab hat gespielt → Stand übernehmen
