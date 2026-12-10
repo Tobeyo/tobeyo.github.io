@@ -1179,6 +1179,8 @@
       html[data-design="schlicht"] footer { padding-left: 20px; padding-right: 20px; }
 
       html[data-design="nachtpapier"] .mobile { left: auto; right: -34px; transform: scale(0.62); transform-origin: 50% 400px; }
+      /* Die schaukelnden Sterne ragen sonst über den rechten Rand, und das Handy zeigt die Seite etwas verkleinert */
+      html[data-design="nachtpapier"] .hub { overflow-x: clip; }
 
       html[data-design="kalligraphie"] .bar { padding: max(18px, env(safe-area-inset-top)) 20px 0; }
       html[data-design="kalligraphie"] .brand { font-size: 20px; }
@@ -1203,6 +1205,11 @@
       .hero-papier h1 { font-size: 46px; }
       .hero-raster h1 { font-size: 52px; }
       .hero-schlicht h1 { font-size: 56px; }
+    }
+    /* Schmale Handys: Neben Logo und Design-Knopf ist kein Platz für „14 Apps“
+       (bei 360 px bricht es auf zwei Zeilen um, darunter ragt die Kopfzeile über den Rand) */
+    @media (max-width: 364px) {
+      html:is([data-design="papier"], [data-design="nachtpapier"]) .count { display: none; }
     }
 
     @media (prefers-reduced-motion: reduce) {
