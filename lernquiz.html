@@ -627,6 +627,117 @@
     .legend span { display: inline-flex; align-items: center; gap: 5px; }
     .legend .st { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
 
+    /* ---------- Statistik ---------- */
+    .card h3 { font-size: 1rem; font-weight: 700; margin: 20px 0 4px; }
+    .card h2 + h3 { margin-top: 2px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .kpi { min-width: 0; background: var(--n-surface-2); border: 1px solid var(--n-line); border-radius: var(--n-r); padding: 10px 12px 11px; }
+    .kpi > span { display: block; font-size: 0.72rem; font-weight: 600; color: var(--n-muted); }
+    .kpi b { display: block; font-family: var(--n-font-display); font-size: 1.5rem; line-height: 1.2; margin: 2px 0 3px; white-space: nowrap; font-variant-numeric: proportional-nums; }
+    .kpi small { display: block; font-size: 0.74rem; line-height: 1.35; color: var(--n-muted); }
+    @media (max-width: 800px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    .tr-auf { color: var(--n-ok); }
+    .tr-ab { color: var(--n-bad); }
+    .legend.ch { margin: 2px 0 8px; }
+    .legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+    .legend .m-alt, .legend .m-neu { display: inline-block; width: 11px; height: 11px; border-radius: 50%; }
+    .m-alt, .hz .pt.alt { background: var(--n-surface); border: 2px solid var(--n-text); }
+    .m-neu, .hz .pt.neu { background: var(--n-accent); box-shadow: 0 0 0 2px var(--n-surface); }
+    .st-l, .sz .sb i.l { background: color-mix(in oklab, var(--n-accent) 65%, var(--n-surface)); }
+    html[data-design="raster"] .legend .sw, html[data-design="raster"] .legend .m-alt, html[data-design="raster"] .legend .m-neu,
+    html[data-design="raster"] .hz .pt, html[data-design="raster"] .sz .sb, html[data-design="raster"] .saeulen .st i,
+    html[data-design="raster"] .mz .mb, html[data-design="raster"] .mz .mb i { border-radius: 0; }
+
+    /* Trefferquote je Gebiet: früher (Ring) und letzte 7 Tage (Punkt) */
+    .hz {
+      display: grid;
+      grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 3.4rem;
+      gap: 3px 16px;
+      align-items: center;
+      padding: 8px 6px;
+      border-radius: var(--n-r-sm, 8px);
+    }
+    @media (hover: hover) { .hz[tabindex]:hover { background: color-mix(in srgb, var(--n-text) 5%, transparent); } }
+    .hz:focus-visible { background: color-mix(in srgb, var(--n-text) 5%, transparent); outline-offset: 0; }
+    .hz .hn, .sz .hn { min-width: 0; font-weight: 600; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hz .bahn { position: relative; height: 18px; border-left: 1px solid var(--n-line-2); border-right: 1px solid var(--n-line); }
+    .hz .gl { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--n-line); }
+    .hz .bahn em { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 0.76rem; color: var(--n-muted); white-space: nowrap; }
+    .hz .ln { position: absolute; top: 50%; height: 2px; margin-top: -1px; background: var(--n-faint); }
+    .hz .pt { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; }
+    .hz .dl { text-align: right; font-weight: 700; font-size: 0.86rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .hz.achse { padding-top: 0; padding-bottom: 0; }
+    .hz .skala { position: relative; height: 14px; }
+    .hz .skala span { position: absolute; top: 0; transform: translateX(-50%); font-size: 0.66rem; line-height: 14px; color: var(--n-faint); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .hz.achse .dl { font-size: 0.7rem; font-weight: 600; color: var(--n-faint); }
+    /* Raster hat eine breite Schrift: mehr Platz für „Betriebswirtschaft“ */
+    @media (min-width: 561px) {
+      html[data-design="raster"] .hz { grid-template-columns: minmax(0, 12.8rem) minmax(0, 1fr) 3.4rem; }
+      html[data-design="raster"] .sz { grid-template-columns: minmax(0, 12.8rem) minmax(0, 1fr); }
+    }
+
+    /* Antworten pro Tag: gestapelte Säulen */
+    .saeulen { display: grid; grid-template-columns: 1.7rem minmax(0, 1fr); column-gap: 8px; margin-top: 6px; }
+    .saeulen .yl, .saeulen .plot { position: relative; height: 150px; }
+    .saeulen .yl span { position: absolute; right: 0; transform: translateY(50%); font-size: 0.66rem; line-height: 1; color: var(--n-faint); font-variant-numeric: tabular-nums; }
+    .saeulen .plot { display: flex; align-items: flex-end; }
+    .saeulen .gl { position: absolute; left: 0; right: 0; height: 1px; background: var(--n-line); }
+    .saeulen .gl:first-child { background: var(--n-line-2); }
+    .saeulen .slot { position: relative; flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; border-radius: var(--n-r-sm, 8px) var(--n-r-sm, 8px) 0 0; }
+    @media (hover: hover) { .saeulen .slot:hover { background: color-mix(in srgb, var(--n-text) 6%, transparent); } }
+    .saeulen .slot:focus-visible { background: color-mix(in srgb, var(--n-text) 6%, transparent); outline-offset: -2px; }
+    .saeulen .st { width: min(24px, 64%); display: flex; flex-direction: column; gap: 2px; }
+    .saeulen .st i { display: block; flex: 1 1 0; min-height: 2px; }
+    .saeulen .st i:first-child { border-radius: 4px 4px 0 0; }
+    .saeulen .st i.r { background: var(--n-ok); }
+    .saeulen .st i.f { background: var(--n-faint); }
+    .saeulen .xl { display: flex; margin-top: 6px; }
+    .saeulen .xl span { flex: 1 1 0; min-width: 0; overflow: hidden; text-align: center; font-size: 0.66rem; color: var(--n-faint); }
+    .saeulen .xl span.heute { color: var(--n-text); font-weight: 700; }
+
+    /* Lernstand je Gebiet: sitzt · in Arbeit · neu */
+    .sz { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 3px 16px; align-items: center; padding: 7px 0; }
+    .sz .sb { display: flex; gap: 2px; height: 12px; border-radius: 4px; overflow: hidden; }
+    .sz .sb i { display: block; flex: 1 1 0; min-width: 2px; }
+    .sz .sb i.s { background: var(--n-accent); }
+    .sz .sb i.n { background: var(--n-line); }
+    .sz .zahlen { grid-column: 2; font-size: 0.76rem; color: var(--n-muted); }
+
+    /* Balken für Trefferquoten */
+    .mz { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 5.8rem; gap: 3px 16px; align-items: center; padding: 6px 0; font-size: 0.88rem; }
+    .mz .mn { min-width: 0; line-height: 1.25; overflow-wrap: anywhere; }
+    .mz .mb { height: 8px; border-radius: 4px; background: var(--n-line); overflow: hidden; }
+    .mz .mb i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--n-accent); }
+    .mz .mw { text-align: right; white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .mz .mw small { font-weight: 500; font-size: 0.76rem; color: var(--n-muted); }
+
+    /* Tabellenansicht und Tooltip */
+    details.daten { margin-top: 10px; }
+    details.daten > summary { display: inline-flex; font-size: 0.82rem; font-weight: 600; color: var(--n-muted); padding: 4px 0; }
+    details.daten > summary::after { margin-left: 6px; }
+    .tw { overflow-x: auto; }
+    table.dt { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 6px; }
+    table.dt th, table.dt td { padding: 6px 0 6px 12px; border-bottom: 1px solid var(--n-line); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    table.dt th:first-child, table.dt td:first-child { text-align: left; padding-left: 0; }
+    table.dt thead th { font-size: 0.72rem; font-weight: 600; color: var(--n-muted); }
+    table.dt tbody th { font-weight: 600; }
+    table.dt small { color: var(--n-muted); }
+    .tip {
+      position: fixed;
+      z-index: 450;
+      max-width: 260px;
+      padding: 8px 11px;
+      border-radius: var(--n-r-sm, 8px);
+      background: var(--n-solid);
+      color: var(--n-text);
+      border: 1px solid var(--n-line-2);
+      box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.45);
+      font-size: 0.8rem;
+      line-height: 1.4;
+      pointer-events: none;
+    }
+    .tip b { display: block; margin-bottom: 1px; }
+
     /* ---------- Fenster & Hinweise ---------- */
     .sheet-back {
       position: fixed;
@@ -693,11 +804,19 @@
       .hello { font-size: 1.25rem; }
       .seg button { font-size: 0.8rem; padding: 8px 2px; }
       .top-nav { padding-left: 10px; padding-right: 10px; }
-      .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 0 8px 8px; }
+      .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 0 8px 8px; }
       .tab { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 2px; font-size: 0.74rem; border-radius: var(--n-r-sm, 10px); }
       .tab .ti { font-size: 1.05rem; line-height: 1.2; }
       .home-lbl { display: none; }
       .pill.home { padding-right: 8px; }
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .hz { grid-template-columns: minmax(0, 1fr) 3.2rem; padding: 6px 4px; }
+      .hz .hn { grid-column: 1 / -1; }
+      .hz.achse .hn { display: none; }
+      .sz { grid-template-columns: minmax(0, 1fr); }
+      .sz .zahlen { grid-column: 1; }
+      .mz { grid-template-columns: minmax(0, 1fr) auto; }
+      .mz .mb { grid-column: 1 / -1; grid-row: 2; }
     }
     @media (hover: none) { .kbd { display: none; } }
     @media (prefers-reduced-motion: reduce) {
@@ -719,6 +838,7 @@
 
   <nav class="tabs" id="tabs" aria-label="Bereiche" hidden>
     <button type="button" class="tab" data-act="tab" data-tab="home"><span class="ti" aria-hidden="true">🎯</span> Lernen</button>
+    <button type="button" class="tab" data-act="tab" data-tab="stat"><span class="ti" aria-hidden="true">📊</span> Statistik</button>
     <button type="button" class="tab" data-act="tab" data-tab="rang"><span class="ti" aria-hidden="true">🏆</span> Rangliste</button>
     <button type="button" class="tab" data-act="tab" data-tab="abz"><span class="ti" aria-hidden="true">🎖️</span> Abzeichen</button>
     <button type="button" class="tab" data-act="tab" data-tab="katalog"><span class="ti" aria-hidden="true">📚</span> Katalog</button>
@@ -1075,15 +1195,16 @@
     }
 
     /* ---------- Fragen auswählen ---------- */
+    // Reihenfolge beim Auswählen: zuerst Neues, dann Falsches und Fälliges, zuletzt was sitzt
+    function lernRang(e, now) {
+      if (!e) return 0;                                 // noch nie gesehen
+      if (e.s === 0) return 1;                          // zuletzt falsch
+      if (e.s < SICHER_AB) return e.d <= now ? 1 : 2;   // noch wackelig
+      return e.d <= now ? 2 : 3;                        // sitzt
+    }
     function waehleFragen(kat, stufe) {
       const fs = meinFS(); const now = Date.now();
-      function rang(f) {
-        const e = fs[f.id];
-        if (!e) return 0;                                 // noch nie gesehen
-        if (e.s === 0) return 1;                          // zuletzt falsch
-        if (e.s < SICHER_AB) return e.d <= now ? 1 : 2;   // noch wackelig
-        return e.d <= now ? 2 : 3;                        // sitzt
-      }
+      function rang(f) { return lernRang(fs[f.id], now); }
       let pool = FRAGEN.filter(function (f) { return (kat === 'mix' || f.k === kat) && (!stufe || f.s === stufe); })
         .map(function (f) { return { f: f, o: rang(f) + Math.random() }; })
         .sort(function (a, b) { return a.o - b.o; })
@@ -1262,9 +1383,10 @@
     let view = 'home';
     let Q = null;                         // laufende Runde
     let letztesErgebnis = null;
-    const ui = { rang: 'gesamt', rangKat: 'prog', katalogK: 'prog', katalogS: 0, suche: '' };
+    const ui = { rang: 'gesamt', rangKat: 'prog', katalogK: 'prog', katalogS: 0, suche: '', offen: {} };
 
     function render(still) {
+      versteckeTip();
       const p = ich();
       if (!p) view = 'login';
       else if (view === 'login' || (view === 'quiz' && !Q)) view = 'home';
@@ -1281,6 +1403,7 @@
       else if (view === 'ergebnis') html = viewErgebnis(p);
       else if (view === 'rang') html = viewRang(p);
       else if (view === 'abz') html = viewAbz(p);
+      else if (view === 'stat') html = viewStat(p);
       else if (view === 'katalog') html = viewKatalog();
       app.classList.toggle('still', !!still);
       app.innerHTML = html;
@@ -1291,7 +1414,7 @@
     // Neue Daten von außen (Datenbank, anderer Tab): nur Ansichten mit Ranglisten-Daten
     // still neu zeichnen – ohne Animationen, ohne Springen, nie mitten im Quiz oder Katalog
     function hintergrundRender() {
-      if (['home', 'rang', 'abz', 'login'].indexOf(view) < 0) return;
+      if (['home', 'rang', 'abz', 'stat', 'login'].indexOf(view) < 0) return;
       const ae = document.activeElement;
       if (ae && ae.id === 'nameInput' && ae.value) return;
       const y = window.scrollY;
@@ -1940,6 +2063,274 @@
       return h;
     }
 
+    /* ---------- Statistik ---------- */
+    const STAT_MIN = 5;          // ab so vielen Antworten zeigt der Vergleich eine Quote
+    const WTAG = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+    const MONAT = ['Jän.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sep.', 'Okt.', 'Nov.', 'Dez.'];
+
+    // Die letzten n Kalendertage bis heute, der älteste zuerst
+    function tagListe(n) {
+      const heute = new Date();
+      heute.setHours(12, 0, 0, 0);
+      const out = [];
+      for (let i = n - 1; i >= 0; i--) { const d = new Date(heute); d.setDate(heute.getDate() - i); out.push(datumId(d)); }
+      return out;
+    }
+    function tagDatum(id) { const t = id.split('-').map(Number); return new Date(t[0], t[1] - 1, t[2], 12); }
+    function tagName(id) { const d = tagDatum(id); return WTAG[d.getDay()] + ' ' + d.getDate() + '. ' + MONAT[d.getMonth()]; }
+    // Summe über mehrere Tage – alles oder nur ein Gebiet ('sn' = Subnetz-Trainer)
+    function tageSumme(p, tage, k) {
+      const s = { r: 0, f: 0, p: 0, z: 0 };
+      tage.forEach(function (d) {
+        const t = p.tage[d];
+        if (!t) return;
+        if (k) { const x = t.k[k]; if (x) { s.r += x.r; s.f += x.f; } return; }
+        s.r += t.r; s.f += t.f; s.p += t.p; s.z += t.z;
+      });
+      return s;
+    }
+    function quote(x) { return x.r + x.f >= STAT_MIN ? Math.round(100 * x.r / (x.r + x.f)) : null; }
+    function antwortenText(n) { return n === 1 ? '1 Antwort' : fmt(n) + ' Antworten'; }
+    function quoteText(q, x) {
+      const n = x.r + x.f;
+      if (q != null) return q + ' % (' + x.r + ' von ' + n + ' richtig)';
+      return n ? 'erst ' + antwortenText(n) : 'keine Antworten';
+    }
+    function dauer(sek) {
+      const m = Math.round(sek / 60);
+      if (m < 1) return sek > 0 ? '< 1 min' : '0 min';
+      if (m >= 600) return Math.round(m / 60) + ' h';   // ab 10 Stunden reichen ganze Stunden
+      return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '');
+    }
+    function vorzeichen(d) { return (d > 0 ? '+' : d < 0 ? '−' : '± ') + Math.abs(d); }
+    function trendPfeil(d) {
+      return d > 0 ? '<span class="tr-auf" aria-hidden="true">▲</span> ' : d < 0 ? '<span class="tr-ab" aria-hidden="true">▼</span> ' : '';
+    }
+    function lernstand(k, fs) {
+      const s = { sitzt: 0, lernt: 0, falsch: 0, neu: 0, n: 0 };
+      FRAGEN.forEach(function (f) {
+        if (f.k !== k) return;
+        s.n++;
+        const st = status(f.id, fs);
+        if (st === 'sicher') s.sitzt++; else if (st === 'lernt') s.lernt++; else if (st === 'falsch') s.falsch++; else s.neu++;
+      });
+      return s;
+    }
+    // Themen mit mindestens 3 Antworten, einem Fehler und einer Frage, die noch
+    // nicht sitzt – die mit der schlechtesten Quote zuerst
+    function schwacheThemen(fs) {
+      const m = {};
+      FRAGEN.forEach(function (f) {
+        const e = fs[f.id];
+        if (!e) return;
+        const key = f.k + '|' + f.t;
+        const x = m[key] || (m[key] = { key: key, k: f.k, t: f.t, r: 0, f: 0, offen: 0 });
+        x.r += e.r; x.f += e.f;
+        if (e.s < SICHER_AB) x.offen++;
+      });
+      return Object.keys(m).map(function (key) { return m[key]; })
+        .filter(function (x) { return x.r + x.f >= 3 && x.f > 0 && x.offen > 0; })
+        .sort(function (a, b) { return a.r / (a.r + a.f) - b.r / (b.r + b.f) || b.f - a.f; })
+        .slice(0, 5);
+    }
+    // Übungsrunde: zuerst Fragen aus den schwachen Themen, aufgefüllt aus denselben Gebieten
+    function themenFragen(themen) {
+      const fs = meinFS(), now = Date.now(), drin = {}, kats = {};
+      themen.forEach(function (x) { drin[x.key] = 1; kats[x.k] = 1; });
+      return shuffle(FRAGEN.filter(function (f) { return kats[f.k]; })
+        .map(function (f) { return { f: f, o: (drin[f.k + '|' + f.t] ? 0 : 4) + lernRang(fs[f.id], now) + Math.random() }; })
+        .sort(function (a, b) { return a.o - b.o; })
+        .slice(0, RUNDE)
+        .map(function (x) { return x.f; }));
+    }
+    function kpi(name, wert, sub) {
+      return '<div class="kpi"><span>' + name + '</span><b>' + wert + '</b><small>' + sub + '</small></div>';
+    }
+    function meterZeile(name, r, f, tip) {
+      const n = r + f, q = n ? Math.round(100 * r / n) : 0;
+      return '<div class="mz"' + (tip ? ' data-tip="' + esc(tip) + '"' : '') + '><span class="mn">' + name + '</span>' +
+        '<span class="mb" aria-hidden="true"><i style="width:' + q + '%"></i></span>' +
+        '<span class="mw">' + (n ? q + ' %' : '–') + (n ? ' <small>' + r + '/' + n + '</small>' : '') + '</span></div>';
+    }
+    // Aufklappbare Tabelle zu einem Diagramm; offen bleibt offen, auch beim Neuzeichnen
+    function tabelle(merk, kopf, zeilen) {
+      return '<details class="daten" data-merk="' + merk + '"' + (ui.offen[merk] ? ' open' : '') + '><summary>Als Tabelle</summary><div class="tw"><table class="dt">' +
+        '<thead><tr>' + kopf.map(function (k) { return '<th scope="col">' + k + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        zeilen.map(function (z) {
+          return '<tr>' + z.map(function (c, i) { return i ? '<td>' + c + '</td>' : '<th scope="row">' + c + '</th>'; }).join('') + '</tr>';
+        }).join('') +
+        '</tbody></table></div></details>';
+    }
+
+    function viewStat(p) {
+      const fs = meinFS();
+      const t14 = tagListe(14), t7 = t14.slice(7), v7 = t14.slice(0, 7);
+      const w = tageSumme(p, t7), wv = tageSumme(p, v7);
+      const q7 = quote(w), qv = quote(wv);
+      let h = '';
+
+      // Kennzahlen
+      h += '<section class="card"><h2>📊 Statistik</h2><div class="kpis">' +
+        kpi('Lerntage', fmt(p.lerntage), 'Serie ' + serieAktiv(p) + ' · Rekord ' + p.bestSerie) +
+        kpi('Lernzeit', dauer(p.zeit), 'letzte 7 Tage: ' + dauer(w.z)) +
+        kpi('Antworten', fmt(p.r + p.f), 'letzte 7 Tage: ' + fmt(w.r + w.f)) +
+        kpi('Trefferquote', prozent(p.r, p.f) + ' %', 'letzte 7 Tage: ' + (q7 == null ? '–' : q7 + ' %' +
+          (qv != null ? '<br>' + (q7 === qv ? 'gleich wie' : trendPfeil(q7 - qv) + vorzeichen(q7 - qv) + ' ggü.') + ' Vorwoche' : ''))) +
+        '</div></section>';
+
+      if (!(p.r + p.f)) {
+        return h + '<section class="card empty"><span class="big-emoji">📈</span>Noch keine Antworten. Spiel eine Runde – danach siehst du hier, in welchen Gebieten du besser wirst.' +
+          '<div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" data-act="tab" data-tab="home">Zur ersten Runde</button></div></section>';
+      }
+
+      // Trefferquote je Gebiet: alles vor den letzten 7 Tagen gegen die letzten 7 Tage
+      const zeilen = [];
+      KATS.forEach(function (k) {
+        const g = p.kat[k] || { r: 0, f: 0 };
+        // Subnetz-Aufgaben zählen bei Netzwerktechnik mit – hier bekommen sie eine eigene Zeile
+        const ges = k === 'netz' ? { r: Math.max(0, g.r - p.subR), f: Math.max(0, g.f - p.subF) } : { r: g.r, f: g.f };
+        zeilen.push({ name: KAT[k].name, icon: KAT[k].icon, ges: ges, neu: tageSumme(p, t7, k) });
+        if (k === 'netz' && SN) zeilen.push({ name: 'Subnetz-Trainer', icon: '🧮', ges: { r: p.subR, f: p.subF }, neu: tageSumme(p, t7, 'sn') });
+      });
+      let vergleiche = 0;
+      const hantel = zeilen.map(function (z) {
+        z.alt = { r: Math.max(0, z.ges.r - z.neu.r), f: Math.max(0, z.ges.f - z.neu.f) };
+        z.qa = quote(z.alt); z.qn = quote(z.neu);
+        const tip = [z.name, 'Früher: ' + quoteText(z.qa, z.alt), 'Letzte 7 Tage: ' + quoteText(z.qn, z.neu)];
+        let marks = '', dl;
+        if (z.qa != null && z.qn != null) {
+          vergleiche++;
+          marks += '<i class="ln" style="left:' + Math.min(z.qa, z.qn) + '%;width:' + Math.abs(z.qn - z.qa) + '%"></i>';
+          dl = trendPfeil(z.qn - z.qa) + vorzeichen(z.qn - z.qa);
+          tip.push('Veränderung: ' + vorzeichen(z.qn - z.qa) + ' Prozentpunkte');
+        } else dl = '<span class="muted">' + (z.qn != null ? 'neu' : '–') + '</span>';
+        if (z.qa != null) marks += '<i class="pt alt" style="left:' + z.qa + '%"></i>';
+        if (z.qn != null) marks += '<i class="pt neu" style="left:' + z.qn + '%"></i>';
+        return '<div class="hz" tabindex="0" role="img" aria-label="' + esc(tip.join('. ')) + '" data-tip="' + esc(tip.join('\n')) + '">' +
+          '<span class="hn">' + z.icon + ' ' + esc(z.name) + '</span>' +
+          '<span class="bahn"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i>' +
+          (marks || '<em>noch zu wenig Antworten</em>') + '</span>' +
+          '<span class="dl">' + dl + '</span></div>';
+      }).join('');
+      h += '<section class="card"><h2>Trefferquote je Gebiet</h2>' +
+        '<p class="muted small">Wirst du besser? Deine Antworten der letzten 7 Tage im Vergleich zu allen früheren.</p>' +
+        '<div class="legend ch"><span><i class="m-alt"></i>früher</span><span><i class="m-neu"></i>letzte 7 Tage</span><span>Δ = Veränderung in Prozentpunkten</span></div>' +
+        '<div class="hantel"><div class="hz achse" aria-hidden="true"><span class="hn"></span><span class="skala">' +
+        [0, 25, 50, 75, 100].map(function (v) { return '<span style="left:' + v + '%">' + v + ' %</span>'; }).join('') +
+        '</span><span class="dl">Δ</span></div>' + hantel + '</div>' +
+        (vergleiche < zeilen.length ? '<p class="hint" style="text-align:left">Eine Quote erscheint ab ' + STAT_MIN + ' Antworten. Je länger du dabei bist, desto mehr Gebiete bekommen einen Vergleich.</p>' : '') +
+        tabelle('gebiete', ['Gebiet', 'früher', 'letzte 7 Tage', 'Δ'], zeilen.map(function (z) {
+          function zelle(q, x) { const n = x.r + x.f; return (q != null ? q + ' % ' : '') + (n ? '<small>' + x.r + '/' + n + '</small>' : '–'); }
+          return [z.icon + ' ' + esc(z.name), zelle(z.qa, z.alt), zelle(z.qn, z.neu), z.qa != null && z.qn != null ? vorzeichen(z.qn - z.qa) : '–'];
+        })) +
+        '</section>';
+
+      // Schwächste Themen
+      const schwach = schwacheThemen(fs);
+      h += '<section class="card"><h2>Schwächste Themen</h2>' +
+        (schwach.length ?
+          '<p class="muted small">Die niedrigste Trefferquote – und noch nicht alles sitzt.</p>' +
+          schwach.map(function (x) {
+            return meterZeile(KAT[x.k].icon + ' ' + esc(x.t), x.r, x.f, KAT[x.k].name + ' · ' + x.t + '\n' + x.r + ' von ' + (x.r + x.f) + ' richtig\n' +
+              x.offen + (x.offen === 1 ? ' Frage sitzt' : ' Fragen sitzen') + ' noch nicht');
+          }).join('') +
+          '<button class="btn primary big" data-act="themen">Diese Themen üben · ' + RUNDE + ' Fragen</button>'
+          : '<p class="muted small">Gerade keine Schwachstelle. Ein Thema erscheint hier, sobald es mindestens 3 Antworten und einen Fehler hat.</p>') +
+        '</section>';
+
+      // Antworten pro Tag, gestapelt nach richtig und falsch
+      const tage = t14.map(function (d) { const t = p.tage[d] || { r: 0, f: 0, p: 0, z: 0 }; return { d: d, r: t.r, f: t.f, p: t.p, z: t.z }; });
+      const max = Math.max.apply(null, tage.map(function (t) { return t.r + t.f; }));
+      let saeulen = '<p class="empty small">In den letzten 14 Tagen noch keine Antworten.</p>';
+      if (max) {
+        const schritt = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500].filter(function (s) { return max / s <= 4; })[0] || 1000;
+        const top = Math.ceil(max / schritt) * schritt;
+        let gl = '', yl = '';
+        for (let v = 0; v <= top; v += schritt) {
+          gl += '<i class="gl" style="bottom:' + (100 * v / top) + '%"></i>';
+          yl += '<span style="bottom:' + (100 * v / top) + '%">' + v + '</span>';
+        }
+        const slots = tage.map(function (t, i) {
+          const n = t.r + t.f, heute = i === tage.length - 1;
+          const tip = [tagName(t.d) + (heute ? ' · heute' : ''), n ? antwortenText(n) + ', ' + t.r + ' richtig (' + Math.round(100 * t.r / n) + ' %)' : 'keine Antworten'];
+          if (n) tip.push(fmt(t.p) + ' Punkte · ' + dauer(t.z) + ' gelernt');
+          return '<div class="slot"' + (n ? ' tabindex="0"' : '') + ' role="img" aria-label="' + esc(tip.join(', ')) + '" data-tip="' + esc(tip.join('\n')) + '">' +
+            (n ? '<span class="st" style="height:' + (100 * n / top) + '%">' +
+              (t.f ? '<i class="f" style="flex-grow:' + t.f + '"></i>' : '') +
+              (t.r ? '<i class="r" style="flex-grow:' + t.r + '"></i>' : '') + '</span>' : '') +
+            '</div>';
+        }).join('');
+        saeulen = '<div class="legend ch"><span><i class="sw" style="background:var(--n-ok)"></i>✓ richtig</span><span><i class="sw" style="background:var(--n-faint)"></i>✗ falsch</span></div>' +
+          '<div class="saeulen"><div class="yl" aria-hidden="true">' + yl + '</div><div class="plot">' + gl + slots + '</div>' +
+          '<div></div><div class="xl" aria-hidden="true">' + tage.map(function (t, i) {
+            return '<span' + (i === tage.length - 1 ? ' class="heute"' : '') + '>' + WTAG[tagDatum(t.d).getDay()] + '</span>';
+          }).join('') + '</div></div>' +
+          tabelle('tage', ['Tag', 'Antworten', 'richtig', 'Punkte', 'Lernzeit'], tage.filter(function (t) { return t.r + t.f; }).map(function (t) {
+            return [tagName(t.d), t.r + t.f, t.r + ' <small>(' + Math.round(100 * t.r / (t.r + t.f)) + ' %)</small>', fmt(t.p), dauer(t.z)];
+          }));
+      }
+      h += '<section class="card"><h2>Antworten pro Tag</h2><p class="muted small">Letzte 14 Tage, ' + tagName(t14[0]) + ' bis heute</p>' + saeulen + '</section>';
+
+      // Lernstand je Gebiet
+      h += '<section class="card"><h2>Lernstand je Gebiet</h2>' +
+        '<p class="muted small">Wie viele Fragen aus dem Katalog schon sitzen, also ' + SICHER_AB + '-mal in Folge richtig waren.</p>' +
+        '<div class="legend ch"><span><i class="sw" style="background:var(--n-accent)"></i>sitzt</span><span><i class="sw st-l"></i>in Arbeit</span><span><i class="sw" style="background:var(--n-line)"></i>neu</span></div>' +
+        KATS.map(function (k) {
+          const s = lernstand(k, fs), offen = s.lernt + s.falsch;
+          const text = s.sitzt + (s.sitzt === 1 ? ' sitzt' : ' sitzen') + ' · ' + offen + ' in Arbeit' + (s.falsch ? ' (' + s.falsch + ' zuletzt falsch)' : '') + ' · ' + s.neu + ' neu';
+          return '<div class="sz" data-tip="' + esc(KAT[k].name + '\n' + text + '\nvon ' + s.n + ' Fragen') + '">' +
+            '<span class="hn">' + KAT[k].icon + ' ' + esc(KAT[k].name) + '</span>' +
+            '<span class="sb" aria-hidden="true">' +
+              (s.sitzt ? '<i class="s" style="flex-grow:' + s.sitzt + '"></i>' : '') +
+              (offen ? '<i class="l" style="flex-grow:' + offen + '"></i>' : '') +
+              (s.neu ? '<i class="n" style="flex-grow:' + s.neu + '"></i>' : '') + '</span>' +
+            '<span class="zahlen">' + text + '</span></div>';
+        }).join('') + '</section>';
+
+      // Trefferquote je Schwierigkeit und je Subnetz-Aufgabenart
+      const stufen = [1, 2, 3].map(function (s) {
+        let r = 0, f = 0;
+        FRAGEN.forEach(function (q) { const e = fs[q.id]; if (q.s === s && e) { r += e.r; f += e.f; } });
+        return meterZeile(STUFE[s].name, r, f);
+      }).join('');
+      let sub = '';
+      if (SN) {
+        const typen = Object.keys(SN.TYPEN).filter(function (t) { const x = p.subT[t]; return x && x.r + x.f > 0; })
+          .sort(function (a, b) { const x = p.subT[a], y = p.subT[b]; return x.r / (x.r + x.f) - y.r / (y.r + y.f) || (y.r + y.f) - (x.r + x.f); });
+        const zeile = function (t) { return meterZeile(esc(SN.TYPEN[t]), p.subT[t].r, p.subT[t].f); };
+        sub = '<h3>🧮 Subnetz-Trainer je Aufgabenart</h3>' + (typen.length ?
+          '<p class="muted small">Die schwierigsten zuerst.</p>' + typen.slice(0, 6).map(zeile).join('') +
+          (typen.length > 6 ? '<details class="daten" data-merk="subtypen"' + (ui.offen.subtypen ? ' open' : '') + '><summary>Alle ' + typen.length + ' Aufgabenarten</summary>' + typen.slice(6).map(zeile).join('') + '</details>' : '')
+          : '<p class="muted small">Noch keine Subnetz-Aufgaben gerechnet.</p>');
+      }
+      h += '<section class="card"><h2>Trefferquote im Detail</h2><h3>Quizfragen je Schwierigkeit</h3>' + stufen + sub + '</section>';
+
+      const erster = Object.keys(p.tage).sort()[0];
+      h += '<p class="hint">Tagesverlauf und Lernzeit werden seit ' + (erster ? tagName(erster) : 'heute') + ' aufgezeichnet, ältere Antworten zählen bei „früher“ mit. ' +
+        'Als Lernzeit zählt die Zeit in Runden; eine lange Pause zählt höchstens 3 Minuten.</p>';
+      return h;
+    }
+
+    /* ---------- Tooltip für die Diagramme ---------- */
+    let tipZiel = null;
+    const MAUS = window.matchMedia('(hover: hover)');
+    function zeigeTip(el) {
+      let t = $('tip');
+      if (!t) { t = document.createElement('div'); t.id = 'tip'; t.className = 'tip'; t.setAttribute('role', 'tooltip'); document.body.appendChild(t); }
+      t.textContent = '';
+      el.dataset.tip.split('\n').forEach(function (z, i) { const d = document.createElement(i ? 'div' : 'b'); d.textContent = z; t.appendChild(d); });
+      t.hidden = false;
+      tipZiel = el;
+      const r = el.getBoundingClientRect(), b = t.getBoundingClientRect();
+      const oben = document.querySelector('.kopf').getBoundingClientRect().bottom + 6;
+      const x = Math.max(8, Math.min(r.left + r.width / 2 - b.width / 2, window.innerWidth - b.width - 8));
+      let y = r.top - b.height - 8;
+      if (y < oben) y = r.bottom + 8;
+      t.style.left = Math.round(x) + 'px';
+      t.style.top = Math.round(y) + 'px';
+    }
+    function versteckeTip() { const t = $('tip'); if (t) t.hidden = true; tipZiel = null; }
+
     /* ---------- Katalog ---------- */
     function viewKatalog() {
       const z = KAT[ui.katalogK].zettel;
@@ -2053,6 +2444,9 @@
 
     /* ---------- Eingaben ---------- */
     document.addEventListener('click', function (e) {
+      // Antippen zeigt den Tooltip eines Diagramms, Tippen daneben schließt ihn
+      const tipEl = e.target.closest('[data-tip]');
+      if (tipEl) zeigeTip(tipEl); else if (tipZiel) versteckeTip();
       const el = e.target.closest('[data-act]');
       if (!el || el.disabled) return;
       const act = el.dataset.act;
@@ -2071,10 +2465,15 @@
         case 'subnetz': starteSubnetz([0, 1, 2, 3].indexOf(S.wahl.sn) >= 0 ? S.wahl.sn : 1); break;
         case 'subwahl': subAntwort(el.dataset.v); break;
         case 'subtipp': subTipp(); break;
+        case 'themen': starteRunde('normal', themenFragen(schwacheThemen(meinFS())), { k: 'themen', s: 0 }); break;
         case 'nochmal': {
           const r = letztesErgebnis && letztesErgebnis.runde;
           if (r && r.modus === 'subnetz') { starteSubnetz(r.s); break; }
-          const k = r && r.k || S.wahl.k, s = r && r.s != null ? r.s : S.wahl.s;
+          if (r && r.k === 'themen') {
+            const th = schwacheThemen(meinFS());
+            if (th.length) { starteRunde('normal', themenFragen(th), { k: 'themen', s: 0 }); break; }
+          }
+          const k = r && r.k && r.k !== 'themen' ? r.k : S.wahl.k, s = r && r.s != null ? r.s : S.wahl.s;
           starteRunde('normal', waehleFragen(k, s), { k: k, s: s });
           break;
         }
@@ -2156,6 +2555,27 @@
         if (Date.now() - letzteAntwort > 300) weiter();
       }
     });
+    // Tooltips: Maus beim Drüberfahren, Tastatur beim Fokus, Touch beim Antippen (siehe oben)
+    document.addEventListener('pointerover', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      const el = e.target.closest && e.target.closest('[data-tip]');
+      if (el) zeigeTip(el);
+      else if (tipZiel && tipZiel !== document.activeElement) versteckeTip();
+    });
+    document.addEventListener('pointerout', function (e) { if (!e.relatedTarget && tipZiel && tipZiel !== document.activeElement) versteckeTip(); });
+    document.addEventListener('focusin', function (e) { const el = e.target.closest && e.target.closest('[data-tip]'); if (el) zeigeTip(el); });
+    document.addEventListener('focusout', function (e) { if (e.target === tipZiel) versteckeTip(); });
+    // Beim Scrollen bleibt der Tooltip nur an, wo Maus oder Tastatur noch auf dem Element sind
+    function tipMitwandern() {
+      if (!tipZiel) return;
+      const maus = MAUS.matches && tipZiel.matches(':hover');
+      const tastatur = tipZiel === document.activeElement && tipZiel.matches(':focus-visible');
+      if (maus || tastatur) zeigeTip(tipZiel); else versteckeTip();
+    }
+    window.addEventListener('scroll', tipMitwandern, { passive: true });
+    window.addEventListener('resize', tipMitwandern);
+    // Aufgeklappte Tabellen merken, damit sie beim Neuzeichnen offen bleiben
+    document.addEventListener('toggle', function (e) { const d = e.target; if (d.dataset && d.dataset.merk) ui.offen[d.dataset.merk] = d.open; }, true);
     // Anderer Tab hat gespielt → Stand übernehmen
     window.addEventListener('storage', function (e) {
       if (e.key !== LS_KEY || view === 'quiz') return;
