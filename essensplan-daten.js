@@ -1,5 +1,6 @@
 /* =========================================================
-   ESSENSPLAN – Mittagessen im Haus (Häuser zum Leben)
+   ESSENSPLAN – Mittagessen im Haus (Häuser zum Leben),
+   dienstags zusätzlich das warme Abendessen
    ---------------------------------------------------------
    Wird von "arbeitszeiten.html" geladen und erscheint dort
    nur bei Personen, die hier unter "plaene" stehen – also
@@ -17,12 +18,22 @@
                            je Bild, mit ME, Weicher Kost und AE
    In allen Fällen kommen nur die drei oberen Mittagessen in
    die App: Hausmannskost, Leichte Vollkost und Diabetiker
-   geeignet. Abendessen und Weiche Kost bleiben draußen.
+   geeignet. Weiche Kost, Hausschmankerl und das kalte
+   Abendessen bleiben draußen.
+
+   Ausnahme ab 15.12.2026: Dienstags gibt es zusätzlich ein
+   warmes Abendessen („AE Abendessen warm“). Das steht unter
+   "abend" – nur das warme, nie die kalten AE-Zeilen. An den
+   anderen Tagen gibt es kein "abend", dort bleibt es beim
+   Mittagessen.
 
    Ein Menü ist eine Liste in der Reihenfolge des Aushangs:
    zuerst die Suppe, dann Hauptgang samt Beilagen, zuletzt die
    Nachspeise. Was am Aushang nur umbrochen ist (z. B.
    „Klare Gemüse-“ / „Kartoffelsuppe“), wird ein Eintrag.
+   Beim warmen Abendessen ist die Liste einfach das Gericht,
+   ggf. mit Beilage (z. B. „Kartoffelsuppe mit Frankfurter“,
+   „Hausbrot“).
    ========================================================= */
 
 window.NESSIE_ESSENSPLAN = {
@@ -513,6 +524,158 @@ window.NESSIE_ESSENSPLAN = {
         hausmann:   ['Kohlrabicremesuppe', 'Hirschragout', 'Rotkraut', 'Kartoffelknödel', 'Malakoffschnitte'],
         leicht:     ['Rindsuppe mit Grießdukaten', 'Schweinskarree mit Rosmarin', 'Gemüse natur', 'Petersilerdäpfel', 'Dinkel-Marillenkuchen'],
         diabetiker: ['Rindsuppe mit Grießdukaten', 'Krautstrudel', 'Paprikasauce', 'Petersilerdäpfel', 'Dinkel-Marillenkuchen']
+      },
+
+      /* ---- Menübesteller 14.12. – 20.12.2026 (Bildschirm, ME + Di. warmes AE) ---- */
+      '2026-12-14': {
+        hausmann:   ['Klare Gemüsesuppe mit Backerbsen', 'Gemüselasagne', 'Tomatensauce', 'Chinakohlsalat', 'Weinschaumcreme'],
+        leicht:     ['Klare Gemüsesuppe mit Backerbsen', 'Rindsschulterscherzel gekocht', 'Bouillongemüse', 'Stampfkartoffeln', 'Apfelkompott'],
+        diabetiker: ['Lauchcremesuppe', 'Gebratenes Pangasiusfilet', 'Karfiolmischgemüse', 'Petersilerdäpfel', 'Apfelkompott']
+      },
+      '2026-12-15': {
+        hausmann:   ['Selleriecremesuppe', 'Kaiserschmarren', 'Zwetschkenröster', 'Obst der Saison'],
+        leicht:     ['Selleriecremesuppe', 'Eiernockerl', 'Endiviensalat', 'Erdbeercreme'],
+        diabetiker: ['Rindsuppe mit Dinkelnockerln', 'Selchroller vom Schwein', 'Paradeiskraut', 'Kümmelkartoffeln', 'Erdbeercreme'],
+        abend:      ['Wiener Erdäpfelsuppe']
+      },
+      '2026-12-16': {
+        hausmann:   ['Rindsuppe mit Sternchen', 'Faschierter Braten', 'Petersilerdäpfel', 'Rahmgurkensalat', 'Bananen-Topfencreme'],
+        leicht:     ['Rindsuppe mit Sternchen', 'Gebackenes Schollenfilet', 'Joghurt-Kräuterdip', 'Petersilerdäpfel', 'Gemischter Blattsalat', 'Birnenkompott'],
+        diabetiker: ['Kürbiscremesuppe', 'Vegetarisches Chili', 'Hausbrot', 'Birnenkompott']
+      },
+      '2026-12-17': {
+        hausmann:   ['Zwiebelsuppe mit Käsecroutons', 'Gebackener Zeller', 'Sauce Tartare', 'Bummerlsalat', 'Fruchtkompott'],
+        leicht:     ['Paradeissuppe', 'Leberkäse gebraten', 'Erdäpfelpüree', 'Rote Rübensalat', 'Orangenjoghurt'],
+        diabetiker: ['Paradeissuppe', 'Birnen-Polentaauflauf', 'Vanillesauce', 'Fruchtkompott']
+      },
+      '2026-12-18': {
+        hausmann:   ['Gemüsesuppe gebunden', 'Gebratenes Tilapiafischfilet', 'Kräuterbutter', 'Zucchinigemüse', 'Zartweizen', 'Marillenröster'],
+        leicht:     ['Gemüsesuppe gebunden', 'Grießauflauf', 'Erdbeersauce', 'Marillenröster'],
+        diabetiker: ['Klare Gemüsesuppe mit Buchstaben', 'Hühnersaftschnitzel natur', 'Gemüsereis', 'Chinakohlsalat', 'Vanillepudding']
+      },
+      '2026-12-19': {
+        hausmann:   ['Rindsuppe mit Leberreis', 'Grammelknödel', 'Sauerkraut', 'Kümmelsaft', 'Schokopudding'],
+        leicht:     ['Kräutersuppe', 'Hühnerfrikassee mit Erbsen und Champignons', 'Reis', 'Schokopudding'],
+        diabetiker: ['Rindsuppe mit Leberreis', 'Gemüsefleckerl mit Mozzarella', 'Bummerlsalat', 'Obst der Saison']
+      },
+      '2026-12-20': {
+        hausmann:   ['Hühnersuppe mit Grießnockerl', 'Gebratene Hendlkeule mit Saft', 'Glacierte Erbsen', 'Gedünsteter Pilawreis', 'Sacherschnitte'],
+        leicht:     ['Hühnersuppe mit Grießnockerl', 'Gemüsestrudel', 'Kräutersauce', 'Häuptelsalat', 'Schokoladekuchen'],
+        diabetiker: ['Karfiolcremesuppe', 'Schweinsgulasch', 'Nockerln', 'Häuptelsalat', 'Schokoladekuchen']
+      },
+
+      /* ---- Menübesteller 21.12. – 27.12.2026 (Bildschirm, ME + Di. warmes AE) ---- */
+      '2026-12-21': {
+        hausmann:   ['Klare Gemüsesuppe mit Teigmuscheln', 'Nockerl-Gemüsepfanne mit Paprika und Zucchini', 'Bummerlsalat', 'Kokoscreme'],
+        leicht:     ['Champignoncremesuppe', 'Putengeschnetzeltes', 'Gemüseallerlei', 'Grüne Bandnudeln', 'Kokoscreme'],
+        diabetiker: ['Champignoncremesuppe', 'Buttermilchschmarren', 'Milch', 'Pfirsichkompott']
+      },
+      '2026-12-22': {
+        hausmann:   ['Karottencremesuppe', 'Kaiserschmarren', 'Milch', 'Zwetschkenröster', 'Ananaskompott'],
+        leicht:     ['Karottencremesuppe', 'Gemüseeintopf', 'Stampfkartoffeln', 'Ananaskompott'],
+        diabetiker: ['Klare Gemüsesuppe mit Gartengemüse', 'Reisfleisch vom Schwein mit Saft', 'Chinakohlsalat', 'Kaffeepudding'],
+        abend:      ['Hauspizza (Schwein)']
+      },
+      '2026-12-23': {
+        hausmann:   ['Haferflockensuppe', 'Penne', 'Cremige Pilzsauce', 'Gemischter Blattsalat', 'Früchtereis'],
+        leicht:     ['Klare Gemüsesuppe mit Eintropf', 'Faschierte Roulade aus gemischtem Faschiertem mit Rahmsauce', 'Glasierte Karotten', 'Gedünsteter Reis', 'Buttermilch-Marillensmoothie'],
+        diabetiker: ['Haferflockensuppe', 'Gebratenes Tilapiafischfilet', 'Kräutersauce', 'Romanescogemüse', 'Salzerdäpfel', 'Früchtereis']
+      },
+      '2026-12-24': {
+        hausmann:   ['Rindsuppe mit Kaiserschöberln', 'Karpfenfilet gebacken', 'Kartoffel-Vogerlsalat', 'Zitrone', 'Bratapfel mit Zimt-Vanillesauce'],
+        leicht:     ['Zucchinicremesuppe', 'Topfenscheiterhaufen', 'Himbeersauce', 'Bratapfel mit Zimt-Vanillesauce'],
+        diabetiker: ['Rindsuppe mit Kaiserschöberln', 'Hühnerfilet in Paprikasauce', 'Dinkel-Buttermilchnockerl', 'Häuptelsalat', 'Gewürz-Sauerkirschen auf Vanillepudding']
+      },
+      '2026-12-25': {
+        hausmann:   ['Knoblauchcremesuppe', 'Rindsbraten mit Dörrzwetschkensauce', 'Broccoli', 'Erdäpfelgratin', 'Maroni-Obersschnitte'],
+        leicht:     ['Hühnersuppe mit Eistich', 'Lachsfilet gebraten', 'Schwarzwurzel-Rahmgemüse', 'Petersilerdäpfel', 'Schokolade-Gewürzkuchen'],
+        diabetiker: ['Hühnersuppe mit Eistich', 'Bunte Spiralen', 'Kürbisragout', 'Gemischter Blattsalat', 'Schokolade-Gewürzkuchen']
+      },
+      '2026-12-26': {
+        hausmann:   ['Rindsuppe mit Kräuterfrittaten', 'Hirschragout', 'Rotkraut', 'Briocheserviettenknödel', 'Preiselbeer-Moosbeerorange', 'Garnierte Schokobirne'],
+        leicht:     ['Rindsuppe mit Kräuterfrittaten', 'Kartoffel-Zucchinilaibchen', 'Joghurt-Kräuterdip', 'Endiviensalat', 'Beerenragout mit Sauerrahm'],
+        diabetiker: ['Schwarzwurzelsuppe', 'Zwiebelfleisch vom Schwein', 'Prinzessbohnen', 'Braterdäpfel aus dem Rohr', 'Beerenragout mit Sauerrahm']
+      },
+      '2026-12-27': {
+        hausmann:   ['Rindsuppe mit Leberknödel', 'Jungschweins-Schopfbraten', 'Letscho', 'Braterdäpfel', 'Topfen-Obersschnitte mit Mandarinen'],
+        leicht:     ['Kürbiscremesuppe', 'Rindsragout mit Majoran', 'Spiralen', 'Gemischter Blattsalat', 'Dinkel-Marillenkuchen'],
+        diabetiker: ['Rindsuppe mit Leberknödel', 'Pikantes Gemüsecurry', 'Basmatireis', 'Dinkel-Marillenkuchen']
+      },
+
+      /* ---- Menübesteller 28.12.2026 – 03.01.2027 (Bildschirm, ME + Di. warmes AE) ---- */
+      '2026-12-28': {
+        hausmann:   ['Rahmsuppe mit Kartoffelwürfel', 'Ratatouille', 'Polentaschnitte', 'Vanillejoghurtcreme'],
+        leicht:     ['Panadelsuppe', 'Putenknacker', 'Eingemachtes Mischgemüse', 'Salzerdäpfel', 'Marillenkompott'],
+        diabetiker: ['Panadelsuppe', 'Gebratenes Pangasiusfilet', 'Petersilerdäpfel', 'Bummerlsalat mit Joghurtdressing', 'Marillenkompott']
+      },
+      '2026-12-29': {
+        hausmann:   ['Gelbe Rübencremesuppe', 'Schokoauflauf', 'Eierlikörsauce', 'Zwetschkenkompott'],
+        leicht:     ['Klare Gemüsesuppe mit Sternchen', 'Eiernockerl', 'Häuptelsalat', 'Bananen-Topfencreme'],
+        diabetiker: ['Gelbe Rübencremesuppe', 'Gebratene Hendlkeule mit Saft', 'Feine Gemüsemischung', 'Reis', 'Bananen-Topfencreme'],
+        abend:      ['Topfenpalatschinken überbacken']
+      },
+      '2026-12-30': {
+        hausmann:   ['Hühnersuppe mit Reibteig', 'Seehechtfilet auf Serbische Art', 'Joghurt-Kräuterdip', 'Zartweizen-Gemüsepfanne mit Broccoli', 'Herrencreme'],
+        leicht:     ['Paradeissuppe', 'Erdbeerknödel mit Butterbrösel', 'Apfelmus'],
+        diabetiker: ['Paradeissuppe', 'Hascheehörnchen mit gemischtem Faschiertem', 'Rote Rübensalat', 'Apfelmus']
+      },
+      '2026-12-31': {
+        hausmann:   ['Gulaschsuppe', 'Steirisches Wurzelfleisch vom Schweinsbauchfleisch', 'Kren', 'Salzerdäpfel', 'Himbeercreme'],
+        leicht:     ['Klare Gemüsesuppe mit Bröselknödel', 'Penne', 'Gemüse-Tomatensauce mit Basilikum', 'Blattsalat mit Joghurtdressing', 'Pfirsichkompott'],
+        diabetiker: ['Klare Gemüsesuppe mit Bröselknödel', 'Vollkornschmarren mit Zwetschken', 'Milch', 'Himbeercreme']
+      },
+      '2027-01-01': {
+        hausmann:   ['Rindsuppe mit Nudeln', 'Bauernschmaus vom Schwein', 'Sauerkraut', 'Semmelknödel', 'Punschschnitte'],
+        leicht:     ['Maiscremesuppe', 'Kabeljaufilet gebraten', 'Kräutersauce mit Wurzelstreifen', 'Butterkartoffeln', 'Joghurtschnitte'],
+        diabetiker: ['Rindsuppe mit Nudeln', 'Linsengemüse vegetarisch', 'Semmelknödel', 'Joghurtschnitte']
+      },
+      '2027-01-02': {
+        hausmann:   ['Rindsuppe mit Backerbsen', 'Indonesische Reispfanne mit Tofu und Gemüse', 'Chinakohlsalat', 'Sauerkirschenkompott'],
+        leicht:     ['Rindsuppe mit Backerbsen', 'Rindsschulterscherzel gekocht', 'Dillkürbis', 'Stampfkartoffeln', 'Joghurt mit Beeren'],
+        diabetiker: ['Broccolicremesuppe', 'Schweinsgeschnetzeltes in Champignonrahmsauce', 'Spiralen', 'Chinakohlsalat', 'Sauerkirschenkompott']
+      },
+      '2027-01-03': {
+        hausmann:   ['Rindsuppe mit Kräuterfrittaten', 'Schweinssurschnitzel gebacken', 'Kartoffel-Mayonnaisesalat', 'Zitrone', 'Kaffee-Vanilleschnitte'],
+        leicht:     ['Rindsuppe mit Kräuterfrittaten', 'Eingemachtes Huhn mit Gemüse', 'Mascherl-Farfalle', 'Endiviensalat', 'Erdbeer-Joghurtschnitte'],
+        diabetiker: ['Grießsuppe', 'Gemüselaibchen', 'Knoblauchsauce', 'Endiviensalat', 'Erdbeer-Joghurtschnitte']
+      },
+
+      /* ---- Menübesteller 04.01. – 10.01.2027 (Bildschirm, ME + Di. warmes AE) ---- */
+      '2027-01-04': {
+        hausmann:   ['Klare Gemüsesuppe mit Eintropf', 'Erdäpfelgulasch', 'Hausbrot', 'Honigjoghurt'],
+        leicht:     ['Klare Gemüsesuppe mit Eintropf', 'Hühnerschnitzel Hawaii', 'Basmatireis', 'Gemischter Blattsalat', 'Honigjoghurt'],
+        diabetiker: ['Lauchcremesuppe', 'Apfelstrudel mit Nüssen', 'Vanillesauce', 'Beerenragout']
+      },
+      '2027-01-05': {
+        hausmann:   ['Pastinakencremesuppe', 'Rotbarschfilet überbacken', 'Broccoli', 'Petersilerdäpfel', 'Marillenkompott'],
+        leicht:     ['Pastinakencremesuppe', 'Kaiserschmarren', 'Milch', 'Marillenkompott'],
+        diabetiker: ['Klare Gemüsesuppe mit Buchstaben', 'Putenkeulen-Geschnetzeltes in Gemüserahmsauce', 'Gedünsteter Reis', 'Schokopudding'],
+        abend:      ['Kartoffelsuppe mit Frankfurter', 'Hausbrot']
+      },
+      '2027-01-06': {
+        hausmann:   ['Klare Gemüsesuppe mit Grießnockerl', 'Hühnerpiccata', 'Tomatensauce', 'Spaghetti', 'Bummerlsalat', 'Topfen-Orangencreme'],
+        leicht:     ['Selleriecremesuppe', 'Gebratenes Pangasiusfilet', 'Zucchinigemüse', 'Petersilerdäpfel', 'Sauerkirschenkompott'],
+        diabetiker: ['Klare Gemüsesuppe mit Grießnockerl', 'Kartoffel-Pilzroulade', 'Cremiges Lauchragout', 'Bummerlsalat', 'Topfen-Orangencreme']
+      },
+      '2027-01-07': {
+        hausmann:   ['Fisolenrahmsuppe', 'Jungschweins-Schopfbraten', 'Sauerkraut', 'Braterdäpfel', 'Melonencocktail'],
+        leicht:     ['Hühnersuppe mit Kräuterknödel', 'Spinatstrudel mit Schafkäse', 'Rahm-Joghurt-Dip', 'Salzerdäpfel', 'Grießcreme mit Pfirsichsauce'],
+        diabetiker: ['Fisolenrahmsuppe', 'Kalbsbeuschel', 'Semmelknödel', 'Melonencocktail']
+      },
+      '2027-01-08': {
+        hausmann:   ['Kürbiscremesuppe', 'Karfiol mit Butterbrösel und gehacktem Ei', 'Petersilerdäpfel', 'Häuptelsalat', 'Vanillepudding'],
+        leicht:     ['Klare Gemüsesuppe mit Biskuitschöberl', 'Schweinsgeschnetzeltes Stroganoff', 'Hörnchen', 'Karottensalat', 'Apfelkompott'],
+        diabetiker: ['Klare Gemüsesuppe mit Biskuitschöberl', 'Gebratenes Schollenfilet', 'Eingemachtes Mischgemüse', 'Petersilerdäpfel', 'Apfelkompott']
+      },
+      '2027-01-09': {
+        hausmann:   ['Hühnersuppe mit Gemüsestreifen', 'Germknödel', 'Mohn-Zucker', 'Zerlassene Butter', 'Ananas garniert'],
+        leicht:     ['Fenchelcremesuppe', 'Broccoliauflauf', 'Kräutersauce', 'Petersilerdäpfel', 'Polentacreme süß'],
+        diabetiker: ['Fenchelcremesuppe', 'Naturschnitzerl vom Schwein', 'Erbsenreis', 'Chinakohlsalat', 'Polentacreme süß']
+      },
+      '2027-01-10': {
+        hausmann:   ['Rindsuppe mit Fleischstrudel', 'Stephaniebraten', 'Karotten-Erbsengemüse', 'Erdäpfelpüree', 'Papagenoschnitte'],
+        leicht:     ['Gebundene Gemüsesuppe', 'Mediterranes Hühnerragout mit Zucchini', 'Zartweizen', 'Puddingschnitte'],
+        diabetiker: ['Rindsuppe mit Fleischstrudel', 'Farfalle mit Tomaten, Mozzarella und Basilikum', 'Gemischter Blattsalat', 'Puddingschnitte']
       }
     }
   }

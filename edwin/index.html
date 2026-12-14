@@ -67,6 +67,8 @@
       --m-hausmann: var(--t-seminar);
       --m-leicht: var(--t-hw);
       --m-diabetiker: var(--t-n1);
+      /* Dienstags zusätzlich: warmes Abendessen */
+      --m-abend: var(--t-n2);
     }
 
     /* Auf hellem Grund (jedes Design im hellen Modus) brauchen die Vermerk-Farben mehr Kraft */
@@ -687,6 +689,11 @@
     .menu .m-main { margin: 2px 0; }
     .menu .m-main b { font-weight: 700; }
 
+    /* Dienstags gibt es zusätzlich ein warmes Abendessen. Es steht
+       unter den Mittagsmenüs und bleibt sichtbar, egal welches
+       Mittagsmenü im Filter gewählt ist (es gibt nur eines).      */
+    .fd-abend { margin-top: 10px; }
+
     /* Im Tages-Fenster: zuerst das Mittagessen, nach links wischen
        kommen die Tageseinstellungen. Ohne Essen gibt es nur die
        Einstellungen – dann bleiben Reiter und Wischen weg.       */
@@ -792,6 +799,8 @@
       margin-bottom: 8px;
     }
     .m-food .fd-menus { grid-template-columns: 1fr; gap: 8px; }
+    .m-food .mf-abend { margin-top: 16px; }
+    .m-food .fd-abend { margin-top: 0; }
 
     /* Im Tages-Fenster über den Reitern: wer von den Kollegen da ist */
     .m-team { margin-top: 12px; }
@@ -1225,7 +1234,7 @@
      (edwin/ueberstunden.html) liest dieselbe Datei.
      ========================================================= */
 
-  var APP_STAND = '16.11.2026';          // steht unten in der Fusszeile
+  var APP_STAND = '14.12.2026';          // steht unten in der Fusszeile
 
   var PEOPLE = (window.NESSIE_DIENSTPLAN && window.NESSIE_DIENSTPLAN.people) || [];
 
@@ -2072,6 +2081,21 @@
       list.map(function (m) { return menuHtml(m, day[m.id]); }).join('') + '</div>';
   }
 
+  // Dienstags zusätzlich das warme Abendessen ("abend" im Plan).
+  // Davon gibt es nur eines, darum gilt der Menü-Filter hier nicht.
+  function abendOf(day) {
+    return day && Array.isArray(day.abend) ? day.abend.filter(Boolean) : [];
+  }
+  function abendHtml(day) {
+    var items = abendOf(day);
+    if (!items.length) return '';
+    return '<div class="menu fd-abend" style="' + menuColor('abend') + '">' +
+      '<div class="m-lbl">Abendessen warm</div>' +
+      '<div class="m-main"><b>' + escapeHtml(items[0]) + '</b>' +
+        items.slice(1).map(function (x) { return ' · ' + escapeHtml(x); }).join('') + '</div>' +
+      '</div>';
+  }
+
   // Der Dienst des Tages, damit man sieht, an welchen Tagen man im Haus isst
   function shiftOf(key) {
     var e = getEntry(key);
@@ -2137,8 +2161,9 @@
               MONTH_NAMES[b.getMonth()];
     }
 
+    var withAbend = days.some(function (x) { return abendOf(x.menu).length; });
     var html = '<div class="week-head"><div class="wk">KW ' + isoWeek(mon) + '<small>' + range + '</small></div>' +
-               '<div class="food-note">Mittagessen</div></div>';
+               '<div class="food-note">' + (withAbend ? 'Mittag- &amp; Abendessen' : 'Mittagessen') + '</div></div>';
 
     days.forEach(function (x) {
       var s = shiftOf(x.key);
@@ -2152,6 +2177,7 @@
             ' aria-label="' + escapeHtml(s.aria) + ' – antippen zum Ändern">' + escapeHtml(s.txt) + '</button>' +
         '</div>' +
         menusHtml(x.menu, foodFilter) +
+        abendHtml(x.menu) +
         '</div>';
     });
 
@@ -2180,6 +2206,7 @@
     var day = foodOf(key);
     box.innerHTML = day
       ? '<div class="mf-title">Mittagessen im Haus</div>' + menusHtml(day, '') +
+        (abendOf(day).length ? '<div class="mf-title mf-abend">Abendessen im Haus</div>' + abendHtml(day) : '') +
         '<button type="button" class="m-next">Wischen für die Tageseinstellungen<span aria-hidden="true">›</span></button>'
       : '';
     return !!day;
